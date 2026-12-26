@@ -26,48 +26,130 @@ details{background:#fff;border:1px solid #d7e8e4;border-radius:14px;padding:12px
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:16px;overflow:auto}.modal.open{display:block}.sheet{max-width:460px;margin:20px auto;background:#fff;border-radius:20px;padding:20px}
 .bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#0f766e}
 @media(prefers-color-scheme:dark){body{background:#0b1f1d}.app{background:#102a27;color:#e6fffa}.card,details{background:#173a35;border-color:#24544d}input,select,textarea{background:#0f2c28;color:#fff}}
-body.large{font-size:19px}body.contrast{filter:contrast(1.25)}
+body.large{font-size:19px}body.xlarge{font-size:22px}body.contrast{filter:contrast(1.25)}
+button,.btn,input,select,textarea,summary{min-height:48px}summary{display:flex;align-items:center}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:4px solid #f59e0b;outline-offset:3px}
+input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;vertical-align:middle}
+.tile{min-height:48px}.zone{border-left:10px solid #64748b}.zone.green{border-left-color:#15803d}.zone.yellow{border-left-color:#ca8a04}.zone.red{border-left-color:#dc2626}
+.redflags{background:#fef2f2;border:2px solid #dc2626;border-radius:16px;padding:16px;margin:12px 0}
+.notice{background:#eff6ff;border:1px solid #93c5fd;border-radius:14px;padding:12px;margin:10px 0}
+.small{font-size:.92em}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:380px){.grid,.grid3{grid-template-columns:1fr 1fr}header h1{font-size:21px}}
 </style></head><body><div class="app">
 <header><h1>🫁 COPD Care Companion</h1><p id="greet">Your daily breathing companion</p></header>
 <main>
-<div class="disclaimer">⚠️ <strong>COPD Care Companion is an educational self-management support tool.</strong> It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms. Clinical review pending.</div>
+<div class="disclaimer">⚠️ <strong>COPD Care Companion is an educational self-management support tool.</strong> It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms. Clinical review pending. Version 1.1.0 · Updated Dec 26, 2026.</div>
+<div id="consentBanner" class="notice" hidden><b>Your choice about on-device storage</b><p>This app can store entries you type in this browser on this device (localStorage). It is not encrypted and anyone using this browser profile may see it. Nothing is uploaded by the app. You can export or delete your data in More.</p><label><input type="checkbox" id="consentCheck" style="width:auto"> I understand and choose to store my entries on this device</label><p><button onclick="saveConsent()">Save my choice</button> <button class="secondary" onclick="declineConsent()">Use without saving</button></p><p id="consentStatus" role="status"></p></div>
 
 <section id="home" class="page active">
 <button class="emergency" onclick="show('emergencyCard');tab('more')">🚨 Emergency help<br><small>Tap for emergency card — call 911 for severe symptoms</small></button>
-<div class="card"><h2>Today</h2><div class="grid3"><div class="tile"><div class="big" id="streak">0</div>day streak</div><div class="tile"><div class="big" id="rescueToday">0</div>rescue puffs</div><div class="tile"><div class="big" id="zoneToday">—</div>zone</div></div>
+<div class="card"><h2>Today</h2><div class="grid3"><div class="tile"><div class="big" id="streak">0</div>day streak</div><div class="tile"><div class="big" id="rescueToday">0</div>rescue puffs</div><div class="tile"><div class="big" id="zoneToday">—</div>today logged</div></div>
 <p><button onclick="addRescue()">＋ Rescue puff used</button> <button class="secondary" onclick="voiceNote()">🎤 Voice note</button></p><p id="rescueWarn" class="muted"></p></div>
-<div class="card"><h2>Daily assessment</h2><label>Breathlessness (MRC 0–4)</label><select id="mrc"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
-<label>Cough / sputum / wheeze severity (0–5)</label><input type="range" id="sev" min="0" max="5" value="1">
+<div class="redflags" role="region" aria-label="Red flag warning signs"><h2>🚨 Red flags — get urgent help now</h2><p>Call <b>911</b> or seek urgent care for severe or rapidly worsening breathlessness, chest pain or pressure, blue/grey lips or face, confusion, fainting, coughing blood, or rescue medicine not helping as your clinician said it should. Do not wait for this app or a trend summary.</p><p id="redFlagClinician" class="small"></p><p><a class="btn danger" href="tel:911">Call 911</a></p></div>
+<div class="card"><h2>Daily assessment</h2><label for="mrc">Breathlessness today (mMRC 0–4)</label><select id="mrc"><option value="0">0 — Breathless only with strenuous exercise</option><option value="1">1 — Short of breath hurrying or up a slight hill</option><option value="2">2 — Walks slower than others / stops at own pace</option><option value="3">3 — Stops after about 100 m or a few minutes</option><option value="4">4 — Too breathless to leave home, or when dressing</option></select>
+<label for="sev">Cough / sputum / wheeze severity (0–5): <span id="sevVal">1</span></label><input type="range" id="sev" min="0" max="5" value="1">
 <label>Warning signs</label><div id="warns"></div><label>Note</label><textarea id="note" placeholder="How do you feel today?"></textarea>
 <button onclick="saveAssessment()">Save today’s assessment</button></div>
-<div class="card"><h2>Peak flow</h2><p class="muted">Baseline: <span id="baselineShow">not set</span> L/min</p><input id="peak" type="number" placeholder="Reading L/min"><button onclick="savePeak()">Save reading</button><div id="peakList"></div></div>
-<div class="card"><h2>Action plan</h2><div class="zone green"><b>🟢 Green — doing well</b><p id="planGreen">Take daily medicines, stay active.</p></div><div class="zone yellow"><b>🟡 Yellow — caution</b><p id="planYellow">Use rescue inhaler as prescribed and contact your clinician if not improving.</p></div><div class="zone red"><b>🔴 Red — urgent</b><p id="planRed">Seek urgent care / call 911 for severe breathlessness, chest pain, blue lips, or confusion.</p></div></div>
+<div class="card"><h2>Peak flow</h2><p class="muted">Optional, only if your clinician asked you to track it. A single reading does not prove you are safe or unsafe — follow your clinician-authored plan and red-flag guidance.</p><p class="muted">Baseline: <span id="baselineShow">not set</span> L/min</p><input id="peak" type="number" placeholder="Reading L/min"><button onclick="savePeak()">Save reading</button><div id="peakList"></div></div>
+<div class="card"><h2>Action plan</h2>
+<p class="notice"><b>Clinician-authored plan only.</b> This app does not create your zones or change treatment. Copy the exact instructions your clinician gave you. If you do not have a written plan, ask your clinician for one — the starter text below is a prompt to discuss, not your prescription.</p>
+<p id="planProvenance" class="small"></p>
+<div class="zone green"><b>● GREEN — “Doing well” (words + symbol, not color alone)</b><p id="planGreen">Ask my clinician what my usual-day plan should say.</p></div>
+<div class="zone yellow"><b>▲ YELLOW — “Caution / worse than usual”</b><p id="planYellow">Ask my clinician what to do and when to call if symptoms worsen.</p></div>
+<div class="zone red"><b>■ RED — “Urgent”</b><p id="planRed">Seek urgent care / call 911 for severe breathlessness, chest pain, blue lips, or confusion.</p></div>
+<details><summary>✏️ Enter / update my clinician-authored plan</summary>
+<label for="planSource">Where did this plan come from?</label><select id="planSource"><option value="">Not entered yet</option><option>Written plan from my clinician</option><option>Clinician visit / after-visit summary</option><option>Hospital discharge plan</option><option>Other clinician document</option></select>
+<label for="planAuthor">Clinician / clinic name</label><input id="planAuthor" placeholder="e.g. Dr. ___ / clinic">
+<label for="planDate">Plan date</label><input id="planDate" type="date">
+<label for="planReviewDate">Review-by date (if given)</label><input id="planReviewDate" type="date">
+<label for="planGreenIn">● Green — copy clinician wording</label><textarea id="planGreenIn"></textarea>
+<label for="planYellowIn">▲ Yellow — copy clinician wording</label><textarea id="planYellowIn"></textarea>
+<label for="planRedIn">■ Red — copy clinician wording</label><textarea id="planRedIn"></textarea>
+<button onclick="savePlan()">Save plan exactly as entered</button><p id="planStatus" role="status"></p></details></div>
 </section>
 
-<section id="meds" class="page"><div class="card"><h2>💊 Medications</h2><div id="medList"></div><h3>Add by picture</h3><p class="muted">Tap a common COPD medicine — then confirm the dose from your own label.</p><div class="grid" id="medPicker"></div>
-<h3>Add manually</h3><input id="medName" placeholder="Medication name"><input id="medDose" placeholder="Dose e.g. 2 puffs"><select id="medTime"><option>Morning</option><option>Evening</option><option>As needed</option></select><input id="medRefill" type="number" placeholder="Refill in days"><button onclick="addMed()">Add medication</button></div>
+<section id="meds" class="page"><div class="card"><h2>💊 Medications</h2><div id="medList"></div><h3>Add by picture</h3><p class="muted">Tap a common COPD medicine name only. This app does not set your dose — enter the exact dose and directions from your own prescription label, and check with your clinician or pharmacist if unsure.</p><div class="grid" id="medPicker"></div>
+<h3>Add manually</h3><input id="medName" placeholder="Medication name"><input id="medDose" placeholder="Exact dose/directions from your label"><select id="medTime"><option>Morning</option><option>Evening</option><option>As needed</option></select><input id="medRefill" type="number" placeholder="Refill in days"><button onclick="addMed()">Add medication</button></div>
+<div class="card"><h2>Rescue inhaler — clinician limit</h2>
+<p class="muted">Enter only the maximum and instructions your clinician gave you. This app will not advise extra puffs or redosing. If rescue medicine is not helping, or you reach your clinician-entered maximum, follow your action plan and contact your clinician or seek urgent care for red flags.</p>
+<p id="rescuePlanShow"></p>
+<label for="rescueMax">Clinician-entered maximum puffs in 24 hours</label><input id="rescueMax" type="number" min="1" inputmode="numeric" placeholder="Leave blank if not given — ask your clinician">
+<label for="rescueInstructions">Clinician rescue instructions (copy exactly)</label><textarea id="rescueInstructions"></textarea>
+<label for="rescueSource">Source / clinician</label><input id="rescueSource">
+<label for="rescueDate">Date given</label><input id="rescueDate" type="date">
+<button onclick="saveRescuePlan()">Save clinician rescue limit</button></div>
 <div class="card"><h2>🌬️ Inhaler technique videos</h2><p>Watch reputable demonstrations, then practice with the checklist.</p>
 <p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Mayo+Clinic+how+to+use+metered+dose+inhaler+spacer">MDI + spacer videos</a></p>
 <p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NHS+how+to+use+dry+powder+inhaler">Dry-powder inhaler videos</a></p>
 <p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=National+Jewish+Health+soft+mist+inhaler+technique">Soft-mist inhaler videos</a></p>
-<label><input type="checkbox" style="width:auto"> Breathe out away from device</label><br><label><input type="checkbox" style="width:auto"> Seal lips, inhale as directed</label><br><label><input type="checkbox" style="width:auto"> Hold breath ~10 seconds if able</label><br><label><input type="checkbox" style="width:auto"> Rinse mouth after steroid inhaler</label></div></section>
+<label><input type="checkbox" style="width:auto"> Breathe out away from device</label><br><label><input type="checkbox" style="width:auto"> Seal lips, inhale as directed</label><br><label><input type="checkbox" style="width:auto"> Hold breath ~10 seconds if able</label><br><label><input type="checkbox" style="width:auto"> Rinse mouth after steroid inhaler</label>
+<h3>Teach-back check</h3><p class="muted">Show a clinician, pharmacist, or caregiver how you use your device, in your own words. This records the check only — it does not certify technique.</p>
+<label for="teachDevice">Device type</label><select id="teachDevice"><option>Metered-dose inhaler (MDI)</option><option>MDI + spacer</option><option>Dry-powder inhaler</option><option>Soft-mist inhaler</option><option>Nebulizer</option><option>Other</option></select>
+<div id="teachSteps"></div>
+<label for="teachConfidence">How confident do you feel?</label><select id="teachConfidence"><option>Not sure — I want help</option><option>Somewhat confident</option><option>Confident</option></select>
+<label for="teachWith">Checked with (name/role, optional)</label><input id="teachWith" placeholder="e.g. pharmacist">
+<button onclick="saveTeachBack()">Save teach-back check</button><div id="teachHistory"></div></div></section>
 
 <section id="breathe" class="page"><div class="card"><h2>🧘 Breathing exercise</h2>
 <select id="pattern"><option value="pursed">Pursed-lip (in 4 · out 6)</option><option value="box">Box 4-4-4-4</option><option value="478">4-7-8 relaxation</option><option value="diaph">Diaphragmatic (in 4 · out 6)</option></select>
 <div class="face" id="face"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
 <div class="big" id="breathCue">Ready</div><p style="text-align:center" id="breathCount"></p>
 <p style="text-align:center"><button onclick="startBreath()">▶ Start</button> <button class="secondary" onclick="stopBreath()">⏹ Stop</button></p>
-<p class="muted">Stop if dizzy. Breathe gently — never force.</p></div></section>
+<p class="muted">Stop if dizzy. Breathe gently — never force.</p></div>
+<div class="card"><h2>🚶 Pulmonary rehab &amp; activity</h2>
+<p>Pulmonary rehabilitation is a supervised program of exercise, breathing strategies, and education. Ask your clinician whether a referral is right for you. Stay as active as your clinician advises; stop and seek help for chest pain, severe breathlessness, dizziness, or fainting.</p>
+<label for="rehabStatus">Rehab referral status</label><select id="rehabStatus"><option>Not discussed yet</option><option>Asked clinician</option><option>Referred</option><option>Enrolled</option><option>Completed</option><option>Not eligible / declined</option></select>
+<label for="rehabProgram">Program name / phone (optional)</label><input id="rehabProgram">
+<button onclick="saveRehab()">Save rehab status</button>
+<h3>Activity log</h3><label for="actType">Activity</label><input id="actType" placeholder="e.g. Walk, rehab session, chair exercises">
+<label for="actMinutes">Minutes</label><input id="actMinutes" type="number" min="1" inputmode="numeric">
+<label for="actBreath">Breathlessness during activity (0–10)</label><input id="actBreath" type="range" min="0" max="10" value="3">
+<button onclick="saveActivity()">Save activity</button><div id="activityList"></div></div>
+<div class="card"><h2>🚭 Quit smoking support</h2><p id="quitStatusShow"></p>
+<p>Quitting smoking is one of the most important steps in COPD care. Free help: call <a href="tel:+18007848669">1-800-QUIT-NOW (1-800-784-8669)</a>, text QUITNOW to 333888, or use <a target="_blank" rel="noopener" href="https://smokefree.gov/learn-about-quit-plans">Smokefree.gov quit plans</a>. Ask your clinician or pharmacist which quit medicines, if any, are right for you — this app does not prescribe them.</p>
+<label for="quitDate">Quit date (planned or actual)</label><input id="quitDate" type="date">
+<label for="quitReasons">My reasons to quit</label><textarea id="quitReasons"></textarea>
+<label for="quitTriggers">Triggers &amp; coping plan</label><textarea id="quitTriggers" placeholder="e.g. After meals → walk / water / call support"></textarea>
+<label for="quitSupport">Support person / service</label><input id="quitSupport">
+<button onclick="saveQuit()">Save my quit plan</button></div></section>
 
 <section id="log" class="page"><div class="card"><h2>📈 Trends</h2><p id="trendNote" class="muted"></p><div id="trends"></div></div>
 <div class="card"><h2>Health log</h2><div id="history"></div></div>
-<div class="card"><h2>Trend Coach</h2><div id="coach"></div><p class="muted">Rule-based educational summary of your logged numbers — not diagnosis or treatment advice.</p></div></section>
+<div class="card"><h2>Trend Coach</h2><div id="coach"></div><p class="muted"><b>Guardrails:</b> Rule-based summary of numbers you logged — not AI, not diagnosis, and not treatment advice. Missing days and unusual entries can mislead it. Discuss changes, warning signs, or rising rescue use with your clinician; use red-flag guidance for urgent symptoms.</p></div>
+<div class="card"><h2>🎯 Goals &amp; weekly summary</h2><div id="weeklySummary"></div>
+<label for="goalText">New goal (small and specific)</label><input id="goalText" placeholder="e.g. Walk 10 minutes after breakfast">
+<label for="goalTarget">Target days per week</label><input id="goalTarget" type="number" min="1" max="7" value="3">
+<button onclick="addGoal()">Add goal</button><div id="goalList"></div></div>
+<div class="card"><h2>📋 CAT &amp; mMRC check</h2>
+<p class="muted">The COPD Assessment Test (CAT) rates 8 areas 0–5 (total 0–40; higher = greater impact). Rate each area below. This records impact to discuss with your clinician — it does not diagnose COPD or set treatment. mMRC rates breathlessness 0–4.</p>
+<div id="catItems"></div><p><b>CAT total: <span id="catTotal">0</span>/40</b> <span id="catBand"></span></p>
+<label for="mmrcNow">mMRC today</label><select id="mmrcNow"><option value="0">0 — Only with strenuous exercise</option><option value="1">1 — Hurrying / slight hill</option><option value="2">2 — Slower than others / stops at own pace</option><option value="3">3 — Stops after ~100 m / few minutes</option><option value="4">4 — Too breathless to leave home / dressing</option></select>
+<button onclick="saveCat()">Save CAT &amp; mMRC</button><div id="catHistory"></div></div>
+<div class="card"><h2>🏥 Exacerbation (flare-up) history</h2>
+<p class="muted">Record flare-ups to discuss with your clinician, especially in the past 12 months. Do not start steroids or antibiotics unless your clinician-authored plan tells you to.</p>
+<p id="exacCount"></p>
+<label for="exacDate">Date</label><input id="exacDate" type="date">
+<label for="exacType">What happened?</label><select id="exacType"><option>Clinician prescribed flare-up treatment at home</option><option>Urgent care visit</option><option>Emergency department</option><option>Hospital admission</option><option>Other / not sure</option></select>
+<label for="exacNote">Notes (optional)</label><textarea id="exacNote"></textarea>
+<button onclick="addExacerbation()">Add flare-up</button><div id="exacList"></div></div>
+<div class="card"><h2>💙 Mood &amp; anxiety screen (PHQ-2 / GAD-2)</h2>
+<p class="muted">Over the last 2 weeks, how often have you been bothered by each problem? This is a <b>screen, not a diagnosis</b>. A score of 3 or more on either pair means discuss it with your clinician, who may use the fuller PHQ-9 / GAD-7. A lower score does not rule out depression or anxiety.</p>
+<div id="moodItems"></div><p id="moodResult" role="status"></p>
+<button onclick="saveMood()">Save screen</button><div id="moodHistory"></div>
+<p class="redflags"><b>Need support now?</b> In the U.S., call or text <a href="tel:988">988</a> (Suicide &amp; Crisis Lifeline, 24/7). Call 911 if you may act on thoughts of harming yourself or are in immediate danger.</p></div></section>
 
 <section id="more" class="page"><h2>More</h2>
 <div class="card"><button id="shareAppBtn" type="button" onclick="shareApp()" style="width:100%;font-size:18px;padding:16px">🔗 Share this app</button><p class="muted">Share the public COPD Care Companion link with patients, caregivers, or clinicians. This shares only the app link — none of your health data.</p><p id="shareStatus" role="status" aria-live="polite"></p><div id="shareManual" hidden><label for="shareLink">Copy this link manually</label><input id="shareLink" readonly value="https://dirshco.github.io/copd-care-companion/"></div></div>
 <details id="emergencyCard"><summary>🚨 Emergency card</summary><div id="emerg"></div><p><a class="btn danger" href="tel:911">Call 911</a></p></details>
 <details><summary>👤 Profile & onboarding</summary><button onclick="openOnboard()">Open guided onboarding</button><div id="profileShow"></div></details>
-<details><summary>💉 Vaccination record (optional)</summary><div id="vacc"></div><input id="vaccName" placeholder="Vaccine e.g. Influenza"><input id="vaccDate" type="date"><button onclick="addVacc()">Add vaccine</button></details>
+<details><summary>💉 Vaccinations &amp; schedule prompts</summary><div id="vaccPrompts"></div><div id="vacc"></div>
+<p class="muted">Prompts only — eligibility depends on age, health conditions, prior doses, and current CDC schedule. Ask your clinician or pharmacist; this app does not order vaccines.</p>
+<label for="vaccName">Vaccine</label><input id="vaccName" placeholder="Vaccine e.g. Influenza">
+<label for="vaccDate">Date given</label><input id="vaccDate" type="date">
+<label for="vaccNext">Next due / ask-by date (optional)</label><input id="vaccNext" type="date">
+<button onclick="addVacc()">Add vaccine</button>
+<p><a class="btn secondary" target="_blank" rel="noopener" href="https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-schedule-vaccines.html">CDC adult immunization schedule ↗</a></p></details>
 <details><summary>📚 Learn</summary><p><b>Flare-up signs:</b> more breathlessness, cough, sputum change, rescue inhaler helping less.</p><p><b>Daily habits:</b> take maintenance inhalers as prescribed, stay active / pulmonary rehab, avoid smoke, keep vaccinations current, check air quality.</p><p><a class="btn" style="display:block;text-align:center;font-size:18px;padding:16px" href="https://www.airnow.gov/">🌤️ Check today’s AQI at AirNow.gov</a></p><p class="muted" style="text-align:center">Opens AirNow — enter your ZIP code there for your local AQI.<br>If the button does not open, type <b>airnow.gov</b> in your browser.</p>
 <h3>My questions for my clinician</h3><textarea id="question" placeholder="Type or dictate a question"></textarea><button onclick="addQuestion()">Save question</button> <button class="secondary" onclick="voiceInto('question')">🎤 Dictate</button><div id="questions"></div></details>
 <details><summary>🩺 Find a pulmonologist</summary><p class="muted">Enter a ZIP code to build public search links. Results are <b>unranked</b> — verify credentials, insurance, and availability yourself. Your ZIP is used only to build these links on this device; it is not stored or sent by this app.</p>
@@ -76,21 +158,64 @@ body.large{font-size:19px}body.contrast{filter:contrast(1.25)}
 <label>Insurance (optional)</label><input id="pulmIns" placeholder="e.g. Medicare">
 <label><input type="checkbox" id="pulmTele" style="width:auto"> Telehealth preferred</label>
 <p><button onclick="findPulm()">Show search links</button></p><div id="pulmLinks"></div></details>
-<details><summary>👨‍👩‍👧 Caregiver sharing</summary><input id="careName" placeholder="Caregiver name"><label><input type="checkbox" id="careConsent" style="width:auto"> I consent to share the summary below</label><br><button onclick="careShare()">Create share text</button><textarea id="careText" rows="6"></textarea></details>
-<details><summary>🔔 Notifications</summary><button onclick="enableNotify()">Enable notifications</button> <button class="secondary" onclick="testNotify()">Test notification</button><p class="muted">Browser notifications work only where supported and permitted; in-app reminders always show here. Native store push requires the mobile wrapper.</p><div id="reminders"></div></details>
-<details><summary>♿ Accessibility</summary><button onclick="document.body.classList.toggle('large')">Large text</button> <button class="secondary" onclick="document.body.classList.toggle('contrast')">High contrast</button></details>
-<details><summary>⬇️ Export & backup</summary><button onclick="exportText()">Export report (.txt)</button> <button class="secondary" onclick="backup()">Backup JSON</button><p>Restore:</p><input type="file" id="restoreFile" accept=".json"><button onclick="restore()">Restore backup</button><hr><button class="danger" onclick="deleteAll()">Delete all my data</button></details>
+<details><summary>👨‍👩‍👧 Caregiver sharing</summary><p class="muted">You choose what is included. Review the text before sending it anywhere; once sent, you cannot take it back.</p><input id="careName" placeholder="Caregiver name">
+<label><input type="checkbox" id="careMeds" checked style="width:auto"> Include medication names</label><br>
+<label><input type="checkbox" id="careRescue" checked style="width:auto"> Include rescue-puff counts</label><br>
+<label><input type="checkbox" id="careAllergy" style="width:auto"> Include allergies</label><br>
+<label><input type="checkbox" id="carePlan" style="width:auto"> Include clinician action plan &amp; provenance</label><br>
+<label><input type="checkbox" id="careConsent" style="width:auto"> I consent to create this summary to share</label><br><button onclick="careShare()">Create share text</button><textarea id="careText" rows="7" aria-label="Caregiver share text"></textarea></details>
+<details><summary>🔔 Reminders &amp; calendar (.ics)</summary>
+<p class="muted"><b>Browser notification limits:</b> web notifications may not fire when the browser/app is closed, after permission is revoked, or on every phone. For reliable reminders, download a calendar file (.ics) and add it to your phone calendar, which can alert you even when this app is closed.</p>
+<button onclick="enableNotify()">Enable browser notifications</button> <button class="secondary" onclick="testNotify()">Test notification</button>
+<h3>Calendar reminder</h3>
+<label for="remTitle">Reminder title</label><input id="remTitle" value="COPD Care Companion check-in">
+<label for="remTime">Time</label><input id="remTime" type="time" value="09:00">
+<label for="remFreq">Repeat</label><select id="remFreq"><option value="DAILY">Every day</option><option value="WEEKLY">Every week</option><option value="NONE">Once (tomorrow)</option></select>
+<p><button onclick="downloadICS()">⬇️ Download calendar reminder (.ics)</button></p>
+<h3>Medication calendar reminders</h3>
+<label for="remMorning">Morning medicines time</label><input id="remMorning" type="time" value="08:00">
+<label for="remEvening">Evening medicines time</label><input id="remEvening" type="time" value="20:00">
+<p><button onclick="downloadMedICS()">⬇️ Download medication reminders (.ics)</button></p>
+<p class="muted">Calendar files contain the reminder titles you choose. Medication files list medication names/times — keep them private.</p>
+<div id="reminders"></div></details>
+<details><summary>♿ Accessibility</summary>
+<p>Text size:</p><p class="row"><button onclick="setTextSize('')">Standard</button><button onclick="setTextSize('large')">Large</button><button onclick="setTextSize('xlarge')">Extra large</button></p>
+<p><button class="secondary" onclick="toggleContrast()">Toggle high contrast</button></p>
+<p class="muted">Large touch targets, visible keyboard focus, zones labeled with words and symbols (not color alone), and reduced-motion support are built in. Settings are saved on this device.</p></details>
+<details><summary>⬇️ Export, backup &amp; delete</summary>
+<p class="muted">Exports contain health information you entered. Store and send them only to people/services you trust. Backup JSON can restore this app on another browser; check the file before sharing it.</p>
+<button onclick="exportText()">Export report (.txt)</button> <button class="secondary" onclick="backup()">Backup JSON</button>
+<p><label for="restoreFile">Restore backup (replaces current on-device data after confirmation)</label></p><input type="file" id="restoreFile" accept=".json,application/json"><button onclick="restore()">Restore backup</button><p id="restoreStatus" role="status"></p>
+<hr><p><b>Delete:</b> removes this app's entries and settings from this browser. Export a backup first if you may want them later. This cannot delete copies you already exported or sent.</p>
+<button class="danger" onclick="deleteAll()">Delete all my data</button></details>
 <details><summary>🩺 Physician validation</summary><p>Short form for clinicians reviewing this educational app.</p>
 <input id="docName" placeholder="Name & credentials"><input id="docSpec" placeholder="Specialty / affiliation"><input id="docEmail" placeholder="Email">
 <label>Clinical accuracy (1–5)</label><input type="range" id="docAcc" min="1" max="5" value="4"><label>Safety (1–5)</label><input type="range" id="docSafe" min="1" max="5" value="4"><label>Usability (1–5)</label><input type="range" id="docUse" min="1" max="5" value="4">
 <label><input type="checkbox" id="docCollab" style="width:auto"> Willing to be listed as collaborator if approved</label><textarea id="docComments" placeholder="Comments / corrections"></textarea>
 <button onclick="physician()">Send by email</button></details>
-<details><summary>🔒 Privacy</summary><p>This public web version stores entries only in your browser (localStorage) on this device. Nothing is sent to a server by the app. Export/share only what you choose. Clearing browser data deletes entries — keep a backup.</p></details>
+<details><summary>🔒 Privacy, consent &amp; security</summary>
+<p><b>What is stored:</b> only entries you type or tap (profile, plan, medicines, logs, scores, goals), in this browser's localStorage on this device.</p>
+<p><b>What is not done:</b> the app has no account, no server upload, no ads, and no sale of data. Outside links (AirNow, CDC, videos, search) open other sites with their own privacy policies; the pulmonologist ZIP is used only to build links you tap.</p>
+<p><b>Security limits:</b> localStorage is <b>not encrypted</b> and is not suitable as a medical record. Anyone with access to this unlocked device/browser profile may read it. Use a device lock, avoid shared browsers for sensitive entries, and export/delete as needed.</p>
+<p><b>Consent:</b> <span id="consentShow">not recorded</span>. You may withdraw by deleting all data below in Export, backup &amp; delete. Sharing with a caregiver/clinician happens only when you create and send an export or share text.</p>
+<p><b>Retention:</b> entries stay until you delete them or clear browser data. Clearing browser data deletes entries — keep a backup if needed.</p></details>
 <details><summary>📜 Terms & disclaimer</summary><p>COPD Care Companion is an educational self-management support tool. It is not a medical device and does not provide medical advice, diagnosis, or treatment. It does not diagnose, treat, cure, or prevent any medical condition. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms. Clinical review pending.</p></details>
 <details><summary>👥 Team & contributors</summary><p>Lead: Nadir Abdelrahman, MD, CMD — Combined Research Foundation (CRF) / Telegeriatric Research Fellowship (TGRF). Clinical review and collaborator listing pending physician validation.</p></details>
 <details><summary>🏪 Store readiness</summary><p>Remaining for Apple/Google: native wrapper, privacy labels, clinician review, legal review, screenshots, support/privacy URLs.</p></details>
 <details><summary>📱 Previous CRF apps</summary><p>BrainTrain · BladderCare Connect · AI Crisis Cards · CareResponse · IMG Interview Prep</p></details>
-<details><summary>ℹ️ Version</summary><p>COPD Care Companion — public web tester version, updated Dec 26, 2026 (13-step setup, AirNow, Share, pulmonologist finder).</p></details>
+<details><summary>🏛️ Governance, sources &amp; feedback</summary>
+<p><b>Content owner:</b> Combined Research Foundation (CRF) / Telegeriatric Research Fellowship (TGRF). Lead: Nadir Abdelrahman, MD, CMD.</p>
+<p><b>Version:</b> 1.1.0 · <b>Content updated:</b> Dec 26, 2026 · <b>Clinical review:</b> pending — no reviewer endorsement is claimed. <b>Next scheduled content review:</b> by Jun 26, 2027, or sooner if guidance changes or feedback identifies an error.</p>
+<p><b>Sources consulted:</b></p><ul>
+<li><a target="_blank" rel="noopener" href="https://goldcopd.org/2026-gold-report-and-pocket-guide/">GOLD 2026 Report &amp; Pocket Guide</a> — CAT/mMRC and exacerbation-history assessment.</li>
+<li><a target="_blank" rel="noopener" href="https://www.nhlbi.nih.gov/sites/default/files/publications/BreathingBetterWith-a-COPD-Diagnosis508.pdf">NHLBI: Breathing Better With a COPD Diagnosis</a> — rehab, activity, vaccines, support.</li>
+<li><a target="_blank" rel="noopener" href="https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-schedule-vaccines.html">CDC Adult Immunization Schedule</a> — vaccination prompts.</li>
+<li><a target="_blank" rel="noopener" href="https://www.cdc.gov/tobacco/campaign/tips/about/index.html">CDC Tips / quit resources</a> and <a target="_blank" rel="noopener" href="https://smokefree.gov/learn-about-quit-plans">Smokefree.gov</a> — cessation support.</li>
+<li><a target="_blank" rel="noopener" href="https://www.fcc.gov/consumers/guides/988-suicide-crisis-lifeline">FCC: 988 Suicide &amp; Crisis Lifeline</a> — crisis resources. PHQ-2/GAD-2 are brief screens (score ≥3 prompts fuller clinician assessment), not diagnoses.</li></ul>
+<h3>Feedback / report an error</h3><p class="muted">Do not include personal health details in feedback email.</p>
+<label for="feedbackText">Feedback</label><textarea id="feedbackText" placeholder="What is unclear, wrong, or hard to use?"></textarea>
+<p><button onclick="sendFeedback()">Send feedback by email</button> <a class="btn secondary" target="_blank" rel="noopener" href="https://github.com/Dirshco/copd-care-companion/issues">GitHub issues ↗</a></p>
+<p class="small">Changelog 1.1.0: governance/citations, clinician-plan provenance, red flags, Trend Coach guardrails, clinician rescue maximum, accessibility, CAT/mMRC, exacerbation history, quit-smoking and rehab/activity, PHQ-2/GAD-2, inhaler teach-back, vaccine prompts, consent/export/delete, goals/weekly summary, calendar (.ics) reminders.</p></details>
 </section>
 </main>
 <nav><button data-t="home" class="active" onclick="tab('home')">🏠<br>Home</button><button data-t="meds" onclick="tab('meds')">💊<br>Meds</button><button data-t="breathe" onclick="tab('breathe')">🧘<br>Breathe</button><button data-t="log" onclick="tab('log')">📈<br>Log</button><button data-t="more" onclick="tab('more')">☰<br>More</button></nav>
@@ -98,38 +223,45 @@ body.large{font-size:19px}body.contrast{filter:contrast(1.25)}
 
 <div class="modal" id="onboard"><div class="sheet">
 <p class="muted" id="obProgress">Guided setup · Step 1 of 13</p><div class="bar"><i id="obBar" style="width:8%"></i></div>
-<div class="obStep"><h2>👋 Welcome</h2><p>COPD Care Companion helps you log symptoms, medications, peak flow, and your action plan.</p><p class="muted">Short setup, one topic per page. Skip anything and edit later.</p></div>
+<div class="obStep"><h2>👋 Welcome</h2><p>COPD Care Companion helps you log symptoms, medications, peak flow, and your action plan.</p><p class="muted">Short setup, one topic per page. Skip any step, finish later, or use Quick start — you can add details gradually in the tabs.</p><p><button class="secondary" onclick="quickStart()">⚡ Quick start (skip setup)</button></p></div>
 <div class="obStep" hidden><h2>🧭 How setup works</h2><p>Answer what you know, tap Next, and review at the end. Everything stays in this browser on this device.</p></div>
-<div class="obStep" hidden><h2>🛡️ Safety first</h2><p>Please read the disclaimer at the top of the app (full text in More → Terms &amp; disclaimer). Keep following your clinician and personal action plan, and call 911 for severe symptoms.</p></div>
+<div class="obStep" hidden><h2>🛡️ Safety first</h2><p>Please read the disclaimer at the top of the app (full text in More → Terms &amp; disclaimer). Keep following your clinician-authored action plan, and call 911 for severe symptoms. This app does not diagnose, set doses, or change treatment.</p><label><input type="checkbox" id="oConsent" style="width:auto"> I understand entries are stored unencrypted in this browser on this device, and I choose to store them here</label></div>
 <div class="obStep" hidden><h2>👤 About you</h2><label>Name or initials</label><input id="oName"></div>
 <div class="obStep" hidden><h2>🩺 Care team</h2><label>Physician name</label><input id="oDoc"><label>Physician phone</label><input id="oDocPhone"><label>Emergency contact</label><input id="oEmerg"><label>Allergies</label><input id="oAllergy"><button class="secondary" onclick="voiceInto('oAllergy')">🎤 Dictate allergies</button></div>
 <div class="obStep" hidden><h2>📈 Peak flow</h2><label>Baseline peak flow (if available, L/min)</label><input id="oPeak" type="number"><p class="muted">Leave blank if you do not use a peak flow meter.</p></div>
 <div class="obStep" hidden><h2>💊 Medications</h2><p>Add inhalers by picture or manually in the Meds tab after setup — always confirm the dose from your own label.</p></div>
-<div class="obStep" hidden><h2>🟢 Green zone</h2><label>When you are doing well</label><textarea id="oGreen" placeholder="e.g. Take daily medicines, stay active"></textarea></div>
-<div class="obStep" hidden><h2>🟡 Yellow zone</h2><label>When symptoms worsen</label><textarea id="oYellow" placeholder="e.g. Use rescue inhaler as prescribed and contact my clinician"></textarea></div>
-<div class="obStep" hidden><h2>🔴 Red zone</h2><label>When to seek urgent care</label><textarea id="oRed" placeholder="e.g. Severe breathlessness — call 911"></textarea></div>
+<div class="obStep" hidden><h2>🟢 Green zone</h2><label for="oGreen">Copy your clinician-authored wording — when you are doing well</label><textarea id="oGreen" placeholder="Copy exact wording from your clinician plan"></textarea></div>
+<div class="obStep" hidden><h2>🟡 Yellow zone</h2><label for="oYellow">Copy your clinician-authored wording — when symptoms worsen</label><textarea id="oYellow" placeholder="Copy exact wording from your clinician plan"></textarea></div>
+<div class="obStep" hidden><h2>🔴 Red zone</h2><label for="oRed">Copy your clinician-authored wording — when to seek urgent care</label><textarea id="oRed" placeholder="Copy exact wording; call 911 for severe symptoms"></textarea></div>
 <div class="obStep" hidden><h2>❤️ Health context</h2><label>Smoking status</label><select id="oSmoke"><option>Never</option><option>Former</option><option>Current</option><option>Prefer not to say</option></select><label>Oxygen use</label><input id="oOxygen" placeholder="e.g. 2 L at night, or none"></div>
 <div class="obStep" hidden><h2>💉 Vaccinations</h2><p class="muted">Optional — tick any you have had. Add dates later in More.</p><label><input type="checkbox" class="oVacc" value="Influenza" style="width:auto"> Influenza (flu)</label><br><label><input type="checkbox" class="oVacc" value="COVID-19" style="width:auto"> COVID-19</label><br><label><input type="checkbox" class="oVacc" value="Pneumococcal" style="width:auto"> Pneumococcal</label><br><label><input type="checkbox" class="oVacc" value="RSV" style="width:auto"> RSV</label><br><label><input type="checkbox" class="oVacc" value="Tdap" style="width:auto"> Tdap</label></div>
 <div class="obStep" hidden><h2>✅ Review</h2><div id="obReview"></div><p class="muted">Tap Save &amp; start, or go Back to change anything.</p></div>
-<p><button class="secondary" id="obBack" onclick="obNav(-1)">← Back</button> <button id="obNext" onclick="obNav(1)">Next →</button> <button class="secondary" onclick="closeOnboard()">Finish later</button></p>
+<p><button class="secondary" id="obBack" onclick="obNav(-1)">← Back</button> <button id="obNext" onclick="obNav(1)">Next →</button> <button class="secondary" onclick="obNav(1)">Skip this step</button> <button class="secondary" onclick="closeOnboard()">Finish later</button></p>
 </div></div>
 
 <script>
-let S=JSON.parse(localStorage.getItem('copdCompanion')||'null')||{profile:{},meds:[],assess:[],peaks:[],rescue:[],vacc:[],questions:[],start:Date.now()};
+let S;try{S=JSON.parse(localStorage.getItem('copdCompanion')||'null')}catch(e){S=null}
+S=S&&typeof S==='object'?S:{};
+S.profile=S.profile||{};S.meds=S.meds||[];S.assess=S.assess||[];S.peaks=S.peaks||[];S.rescue=S.rescue||[];S.vacc=S.vacc||[];S.questions=S.questions||[];S.start=S.start||Date.now();
+S.cat=S.cat||[];S.exacerbations=S.exacerbations||[];S.mood=S.mood||[];S.goals=S.goals||[];S.activity=S.activity||[];S.teachback=S.teachback||[];
+S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};S.consent=S.consent||null;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>localStorage.setItem('copdCompanion',JSON.stringify(S));
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function tab(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===id));render()}
 function show(id){let d=$(id);if(d)d.open=true}
 $('warns').innerHTML=['More breathless','More cough','Sputum color change','Fever','Rescue helps less','Swollen ankles'].map(w=>`<label class="pill"><input type="checkbox" class="warn" value="${w}" style="width:auto"> ${w}</label>`).join('');
-const picker=[['🫁','Albuterol rescue','2 puffs as needed'],['💨','Tiotropium','1 inhalation daily'],['🌬️','Umeclidinium/vilanterol','1 inhalation daily'],['🟣','Fluticasone/salmeterol','1 inhalation twice daily'],['🔴','Budesonide/formoterol','2 puffs twice daily'],['🟠','Fluticasone/umeclidinium/vilanterol','1 inhalation daily'],['💧','Ipratropium/albuterol nebulizer','1 vial as prescribed'],['💊','Prednisone (if prescribed)','As prescribed']];
+const picker=[['🫁','Albuterol rescue inhaler'],['💨','Tiotropium'],['🌬️','Umeclidinium/vilanterol'],['🟣','Fluticasone/salmeterol'],['🔴','Budesonide/formoterol'],['🟠','Fluticasone/umeclidinium/vilanterol'],['💧','Ipratropium/albuterol nebulizer'],['💊','Prednisone (only if prescribed for you)']].map(m=>[m[0],m[1],'Confirm exact dose/directions from your label']);
 $('medPicker').innerHTML=picker.map((m,i)=>`<div class="tile" onclick="pickMed(${i})"><div class="ic">${m[0]}</div><b>${m[1]}</b><br><small>${m[2]}</small></div>`).join('');
-function pickMed(i){$('medName').value=picker[i][1];$('medDose').value=picker[i][2];$('medTime').value=i==0||i==6?'As needed':'Morning';alert('Confirm dose from your own label, then tap Add medication.')}
+function pickMed(i){$('medName').value=picker[i][1];$('medDose').value='';$('medDose').placeholder='Type exact dose/directions from your label';$('medTime').value=i==0||i==6?'As needed':'Morning';alert('Name added only. Enter the exact dose and directions from your own prescription label, then tap Add medication. This app does not set doses.')}
 function addMed(){if(!$('medName').value)return alert('Enter medication');if(S.meds.some(m=>m.name.toLowerCase()===$('medName').value.trim().toLowerCase()&&m.dose===$('medDose').value&&m.time===$('medTime').value))return alert('That medication is already in your list.');S.meds.push({name:$('medName').value,dose:$('medDose').value,time:$('medTime').value,refill:+$('medRefill').value||null,taken:{}});save();render()}
 function toggleTaken(i){let d=today();S.meds[i].taken[d]=!S.meds[i].taken[d];save();render()}
 function addRescue(){S.rescue.push(Date.now());save();render()}
 function saveAssessment(){let a={date:today(),mrc:+$('mrc').value,sev:+$('sev').value,warns:[...document.querySelectorAll('.warn:checked')].map(x=>x.value),note:$('note').value};S.assess=S.assess.filter(x=>x.date!=a.date);S.assess.push(a);save();render();alert('Saved')}
-function savePeak(){let v=+$('peak').value;if(!v)return;S.peaks.push({date:today(),v});save();render()}
-function addVacc(){let n=$('vaccName').value.trim();if(!n)return alert('Enter a vaccine name');if(S.vacc.some(v=>v.n.toLowerCase()===n.toLowerCase()&&v.d===$('vaccDate').value))return alert('That vaccination is already recorded.');S.vacc.push({n:n,d:$('vaccDate').value});save();render()}
+function savePeak(){let v=+$('peak').value;if(!v||v<20||v>900)return alert('Enter a peak-flow reading in L/min, or leave blank if you do not track it.');
+let base=+S.profile.peak;if(base&&(v<base*0.5||v>base*1.5)&&!confirm('This reading is very different from your entered baseline. Check the meter, technique, and number. The app cannot interpret it — follow your clinician plan and red-flag guidance. Save it anyway?'))return;
+S.peaks.push({date:today(),v});save();render()}
+function addVacc(){let n=$('vaccName').value.trim();if(!n)return alert('Enter a vaccine name');if(S.vacc.some(v=>v.n.toLowerCase()===n.toLowerCase()&&v.d===$('vaccDate').value))return alert('That vaccination is already recorded.');S.vacc.push({n:n,d:$('vaccDate').value,next:$('vaccNext').value});save();render()}
 function addQuestion(){let q=$('question').value.trim();if(q&&S.questions.some(x=>x.toLowerCase()===q.toLowerCase()))return alert('That question is already saved.');if(q){S.questions.push(q);$('question').value='';save();render()}}
 function voiceInto(id){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice input not supported in this browser — please type.');let r=new R();r.lang='en-US';r.onresult=e=>{$(id).value=e.results[0][0].transcript};r.start()}
 function voiceNote(){voiceInto('note')}
@@ -138,15 +270,30 @@ function showOb(){document.querySelectorAll('.obStep').forEach((el,i)=>el.hidden
 function obNav(d){if(obStep===OB_TOTAL-1&&d>0)return saveOnboard();obStep=Math.min(OB_TOTAL-1,Math.max(0,obStep+d));showOb()}
 function openOnboard(){let p=S.profile;$('oName').value=p.name||'';$('oDoc').value=p.doc||'';$('oDocPhone').value=p.docPhone||'';$('oEmerg').value=p.emerg||'';$('oAllergy').value=p.allergy||'';$('oPeak').value=p.peak||'';$('oSmoke').value=p.smoke||'Never';$('oOxygen').value=p.oxygen||'';$('oGreen').value=p.green||'';$('oYellow').value=p.yellow||'';$('oRed').value=p.red||'';obStep=0;showOb();$('onboard').classList.add('open')}function closeOnboard(){$('onboard').classList.remove('open')}
 function findPulm(){let zip=$('pulmZip').value.trim();if(!/^\d{5}$/.test(zip))return alert('Enter a 5-digit ZIP code');let q='pulmonologist near '+zip+' within '+$('pulmRadius').value+($('pulmIns').value.trim()?' accepting '+$('pulmIns').value.trim():'')+($('pulmTele').checked?' telehealth':'');let enc=encodeURIComponent(q);$('pulmLinks').innerHTML='<p class="muted">Unranked public search links — verify credentials, insurance, and availability:</p>'+[['Google search','https://www.google.com/search?q='+enc],['Bing search','https://www.bing.com/search?q='+enc],['Healthgrades','https://www.healthgrades.com/usearch?what='+encodeURIComponent('Pulmonology')+'&where='+zip],['Zocdoc','https://www.zocdoc.com/search?address='+zip+'&q='+encodeURIComponent('Pulmonologist')]].map(l=>'<p><a class="btn" target="_blank" rel="noopener" href="'+l[1]+'">'+l[0]+' ↗</a></p>').join('')}
-function saveOnboard(){S.profile={name:$('oName').value,doc:$('oDoc').value,docPhone:$('oDocPhone').value,emerg:$('oEmerg').value,allergy:$('oAllergy').value,peak:$('oPeak').value,smoke:$('oSmoke').value,oxygen:$('oOxygen').value,green:$('oGreen').value,yellow:$('oYellow').value,red:$('oRed').value};document.querySelectorAll('.oVacc:checked').forEach(x=>{if(!S.vacc.some(v=>v.n===x.value))S.vacc.push({n:x.value,d:''})});save();closeOnboard();render()}
+function saveOnboard(){if($('oConsent')&&$('oConsent').checked)S.consent={granted:true,date:new Date().toISOString(),version:'1.1.0'};S.profile={name:$('oName').value,doc:$('oDoc').value,docPhone:$('oDocPhone').value,emerg:$('oEmerg').value,allergy:$('oAllergy').value,peak:$('oPeak').value,smoke:$('oSmoke').value,oxygen:$('oOxygen').value,green:$('oGreen').value,yellow:$('oYellow').value,red:$('oRed').value};S.planMeta=Object.assign({},S.planMeta,{source:S.planMeta.source||'Entered in guided setup — confirm clinician source in Action plan'});document.querySelectorAll('.oVacc:checked').forEach(x=>{if(!S.vacc.some(v=>v.n===x.value))S.vacc.push({n:x.value,d:''})});save();closeOnboard();render()}
 async function enableNotify(){if(!('Notification'in window))return alert('Notifications not supported here; in-app reminders will show.');let p=await Notification.requestPermission();alert('Notification permission: '+p)}
 function testNotify(){if('Notification'in window&&Notification.permission=='granted')new Notification('COPD Care Companion',{body:'Test reminder'});else alert('Enable notifications first')}
-function exportText(){let t=`COPD Care Companion report\n${new Date().toLocaleString()}\nName: ${S.profile.name||''}\nAllergies: ${S.profile.allergy||''}\nMedications:\n${S.meds.map(m=>'- '+m.name+' '+m.dose+' '+m.time).join('\n')}\nRescue puffs total: ${S.rescue.length}\nAssessments:\n${S.assess.map(a=>a.date+' MRC '+a.mrc+' severity '+a.sev+' '+a.warns.join(',')).join('\n')}\nEducational only — not medical advice.`;download(t,'copd-report.txt','text/plain')}
-function backup(){download(JSON.stringify(S,null,2),'copd-backup.json','application/json')}
+function exportText(){let lines=['COPD Care Companion report (educational only — not medical advice)','Version 1.1.0 · '+new Date().toLocaleString(),'Name: '+(S.profile.name||''),'Allergies: '+(S.profile.allergy||''),'Clinician: '+(S.profile.doc||'')+' '+(S.profile.docPhone||''),'','Clinician-authored action plan','Source: '+(S.planMeta.source||'not recorded')+' · Author: '+(S.planMeta.author||'')+' · Plan date: '+(S.planMeta.date||'')+' · Review by: '+(S.planMeta.reviewDate||''),'GREEN: '+(S.profile.green||''),'YELLOW: '+(S.profile.yellow||''),'RED: '+(S.profile.red||''),'','Rescue plan (clinician-entered)','Maximum puffs/24h: '+(S.rescuePlan.max||'not entered')+' · Source: '+(S.rescuePlan.source||'')+' · Date: '+(S.rescuePlan.date||''),'Instructions: '+(S.rescuePlan.instructions||''),'Rescue puffs total logged: '+S.rescue.length,'','Medications:'].concat(S.meds.map(m=>'- '+m.name+' | '+m.dose+' | '+m.time)).concat(['','Daily assessments:']).concat(S.assess.map(a=>a.date+' mMRC '+a.mrc+' severity '+a.sev+'/5 '+(a.warns||[]).join(', ')+(a.note?' — '+a.note:''))).concat(['','CAT/mMRC:']).concat(S.cat.map(c=>c.date+' CAT '+c.total+'/40 mMRC '+c.mmrc)).concat(['','Exacerbations:']).concat(S.exacerbations.map(e=>e.date+' '+e.type+(e.note?' — '+e.note:''))).concat(['','PHQ-2/GAD-2 screens (not diagnoses):']).concat(S.mood.map(m=>m.date+' PHQ-2 '+m.phq+'/6 GAD-2 '+m.gad+'/6')).concat(['','Vaccinations:']).concat(S.vacc.map(v=>'- '+v.n+' '+(v.d||'')+(v.next?' next/ask by '+v.next:''))).concat(['','Goals:']).concat(S.goals.map(g=>'- '+g.text+' ('+g.target+' days/week)')).concat(['','Activity (last entries):']).concat(S.activity.slice(-14).map(a=>a.date+' '+a.type+' '+a.minutes+' min, breathlessness '+a.breath+'/10')).concat(['','Discuss this summary with your clinician. Seek urgent care/call 911 for red-flag symptoms.']);
+download(lines.join('\n'),'copd-report.txt','text/plain')}
+function backup(){download(JSON.stringify({app:'COPD Care Companion',version:'1.1.0',exportedAt:new Date().toISOString(),data:S},null,2),'copd-backup.json','application/json')}
 function download(t,n,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click()}
-async function restore(){let f=$('restoreFile').files[0];if(!f)return;S=JSON.parse(await f.text());save();render();alert('Restored')}
-function deleteAll(){if(confirm('Delete all data on this device?')){localStorage.removeItem('copdCompanion');location.reload()}}
-function careShare(){if(!$('careConsent').checked)return alert('Please tick consent');$('careText').value=`Hi ${$('careName').value}, sharing my COPD summary: rescue puffs total ${S.rescue.length}; medications ${S.meds.map(m=>m.name).join(', ')}; allergies ${S.profile.allergy||'none listed'}. Educational app summary.`}
+async function restore(){let f=$('restoreFile').files[0];if(!f)return alert('Choose a backup JSON file first.');
+try{let raw=JSON.parse(await f.text());let data=raw&&raw.data?raw.data:raw;
+if(!data||typeof data!=='object'||!Array.isArray(data.meds)||!Array.isArray(data.assess))throw new Error('shape');
+let counts='medications '+(data.meds||[]).length+', assessments '+(data.assess||[]).length+', rescue entries '+(data.rescue||[]).length;
+if(!confirm('Restore this backup and replace current on-device data? Backup contains: '+counts+'.'))return;
+S=data;S.profile=S.profile||{};S.cat=S.cat||[];S.exacerbations=S.exacerbations||[];S.mood=S.mood||[];S.goals=S.goals||[];S.activity=S.activity||[];S.teachback=S.teachback||[];S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};
+save();applySettings();render();$('restoreStatus').textContent='✅ Backup restored ('+counts+').';}
+catch(e){$('restoreStatus').textContent='⚠️ That file could not be restored. Current data was not changed.';}}
+function deleteAll(){if(confirm('Delete all COPD Care Companion data and settings from this browser? Export a backup first if you may want it later.')&&confirm('This cannot be undone and cannot delete copies you already exported or sent. Delete now?')){localStorage.removeItem('copdCompanion');location.reload()}}
+function careShare(){if(!$('careConsent').checked)return alert('Please tick consent first');
+let parts=['Hi '+($('careName').value||'there')+', sharing my COPD summary from COPD Care Companion (educational app):'];
+if($('careMeds').checked)parts.push('Medications: '+(S.meds.map(m=>m.name+' ('+m.dose+', '+m.time+')').join('; ')||'none listed'));
+if($('careRescue').checked)parts.push('Rescue puffs logged total: '+S.rescue.length+(S.rescuePlan.max?'; clinician-entered maximum: '+S.rescuePlan.max+' puffs/24h':''));
+if($('careAllergy').checked)parts.push('Allergies: '+(S.profile.allergy||'none listed'));
+if($('carePlan').checked)parts.push('Clinician action plan (source: '+(S.planMeta.source||'not recorded')+', date: '+(S.planMeta.date||'not recorded')+') GREEN: '+(S.profile.green||'')+' YELLOW: '+(S.profile.yellow||'')+' RED: '+(S.profile.red||''));
+parts.push('Please seek urgent care/call 911 for red-flag symptoms rather than waiting for a reply.');
+$('careText').value=parts.join('\n');}
 async function shareApp(){const url='https://dirshco.github.io/copd-care-companion/';const shareData={title:'COPD Care Companion',text:'COPD Care Companion — an educational COPD self-management support app.',url};const status=$('shareStatus'),manual=$('shareManual'),link=$('shareLink');status.textContent='';manual.hidden=true;let canUseShare=typeof navigator.share==='function';if(canUseShare&&typeof navigator.canShare==='function'){try{canUseShare=navigator.canShare(shareData)}catch(e){canUseShare=false}}if(canUseShare){try{await navigator.share(shareData);status.textContent='Thanks for sharing COPD Care Companion.';return}catch(e){if(e&&e.name==='AbortError'){status.textContent='Sharing cancelled.';return}}}try{if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function')throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(url);status.textContent='✅ Link copied: '+url}catch(e){link.value=url;manual.hidden=false;status.textContent='Copy this link manually:';link.focus();link.select()}}
 function physician(){let b=`Name: ${$('docName').value}\nSpecialty: ${$('docSpec').value}\nEmail: ${$('docEmail').value}\nAccuracy: ${$('docAcc').value}/5 Safety: ${$('docSafe').value}/5 Usability: ${$('docUse').value}/5\nCollaborator: ${$('docCollab').checked}\nComments: ${$('docComments').value}`;location.href='mailto:nadir.md@gmail.com?subject='+encodeURIComponent('COPD Care Companion physician validation')+'&body='+encodeURIComponent(b)}
 let breathTimer=null;
@@ -156,9 +303,9 @@ function stopBreath(){clearTimeout(breathTimer);$('breathCue').textContent='Read
 function render(){let p=S.profile;$('greet').textContent=p.name?('Welcome, '+p.name):'Your daily breathing companion';$('baselineShow').textContent=p.peak||'not set';
 if(p.green)$('planGreen').textContent=p.green;if(p.yellow)$('planYellow').textContent=p.yellow;if(p.red)$('planRed').textContent=p.red;
 let rt=S.rescue.filter(t=>new Date(t).toISOString().slice(0,10)==today()).length;$('rescueToday').textContent=rt;
-let week=S.rescue.filter(t=>Date.now()-t<7*864e5).length;$('rescueWarn').textContent=week>=8?'⚠️ Rescue use is frequent this week — follow your action plan and contact your clinician promptly.':('Rescue puffs this week: '+week);
+let week=S.rescue.filter(t=>Date.now()-t<7*864e5).length;$('rescueWarn').textContent=S.rescuePlan.max?(rt>=+S.rescuePlan.max?'⚠️ You have reached the clinician-entered maximum ('+S.rescuePlan.max+' puffs in 24 hours). This app does not advise extra puffs — follow your action plan, contact your clinician, and seek urgent care for red flags.':'Rescue puffs today: '+rt+' of clinician-entered maximum '+S.rescuePlan.max+'/24h · this week: '+week):('Rescue puffs this week: '+week+'. No clinician-entered 24-hour maximum is recorded — ask your clinician what yours should be.');
 let dates=[...new Set(S.assess.map(a=>a.date))].sort();$('streak').textContent=dates.length;
-let last=S.assess[S.assess.length-1];$('zoneToday').textContent=last?(last.warns.length>=2||last.mrc>=3?'🟡': '🟢'):'—';
+let last=S.assess[S.assess.length-1];$('zoneToday').textContent=last&&last.date===today()?'✓':'—';
 $('medList').innerHTML=S.meds.length?S.meds.map((m,i)=>`<p><label><input type="checkbox" style="width:auto" ${m.taken[today()]?'checked':''} onchange="toggleTaken(${i})"> <b>${m.name}</b> ${m.dose} · ${m.time}${m.refill?' · refill ~'+m.refill+'d':''}</label></p>`).join(''):'<p class="muted">No medications yet — add by picture below.</p>';
 $('peakList').innerHTML=S.peaks.slice(-7).map(x=>`<span class="pill">${x.date}: ${x.v}</span>`).join('');
 $('history').innerHTML=S.assess.slice().reverse().map(a=>`<p><b>${a.date}</b> MRC ${a.mrc} · severity ${a.sev} · ${a.warns.join(', ')}<br>${a.note||''}</p>`).join('')||'<p class="muted">No entries yet.</p>';
@@ -166,13 +313,110 @@ let days=Math.max(1,Math.floor((Date.now()-S.start)/864e5)+1);let win=days>=30?3
 $('trendNote').textContent=`Showing last ${win} day(s). 7-day view unlocks after week 1, 14-day after week 2, 30-day after one month, then rolling.`;
 let recent=S.assess.filter(a=>Date.now()-new Date(a.date)<win*864e5);
 $('trends').innerHTML=recent.map(a=>`<p>${a.date} severity ${a.sev}/5</p><div class="bar"><i style="width:${a.sev*20}%"></i></div>`).join('')||'<p class="muted">Save daily assessments to see trends.</p>';
-$('coach').innerHTML=recent.length?`<p>Logged ${recent.length} day(s) in this window. Average severity ${(recent.reduce((s,a)=>s+a.sev,0)/recent.length).toFixed(1)}/5. Rescue puffs this week: ${week}. Discuss rising rescue use or warning signs with your clinician.</p>`:'<p class="muted">Add a few daily entries for a summary.</p>';
+let missing=Math.max(0,win-recent.length);let jumps=0;for(let i=1;i<recent.length;i++)if(Math.abs(recent[i].sev-recent[i-1].sev)>=3)jumps++;
+$('coach').innerHTML=recent.length>=3?`<p>Logged ${recent.length} of ${win} day(s) (${missing} missing). Average severity ${(recent.reduce((x,a)=>x+a.sev,0)/recent.length).toFixed(1)}/5. Rescue puffs this week: ${week}.${jumps?' ⚠️ '+jumps+' day-to-day severity jump(s) of 3+ points — check for entry errors and discuss real changes with your clinician.':''}</p><p><b>Discuss with your clinician</b> if severity, warning signs, or rescue use are rising, or if entries do not match how you feel. Missing days make this summary less reliable; it cannot tell whether you are safe.</p>`:'<p class="muted">Not enough logged days yet (need at least 3) for even a simple summary. Missing entries can mislead trends — discuss symptoms with your clinician rather than relying on this app.</p>';
 $('emerg').innerHTML=`<p><b>${p.name||'Name not set'}</b><br>Allergies: ${p.allergy||'—'}<br>Physician: ${p.doc||'—'} ${p.docPhone||''}<br>Emergency contact: ${p.emerg||'—'}<br>Baseline peak flow: ${p.peak||'—'}<br>Oxygen: ${p.oxygen||'—'}<br>Medications: ${S.meds.map(m=>m.name).join(', ')||'—'}</p>`;
 $('profileShow').innerHTML=`<p>${p.name||''} · ${p.doc||''} · Allergies: ${p.allergy||'—'} · Smoking: ${p.smoke||'—'}</p>`;
-$('vacc').innerHTML=S.vacc.map(v=>`<p>💉 ${v.n} — ${v.d}</p>`).join('');
+$('vacc').innerHTML=S.vacc.map(v=>`<p>💉 ${esc(v.n)} — ${esc(v.d||'date not recorded')}${v.next?' · next/ask by '+esc(v.next):''}</p>`).join('')||'<p class="muted">No vaccinations recorded yet.</p>';
 $('questions').innerHTML=S.questions.map(q=>`<p>• ${q}</p>`).join('');
+if(typeof renderExtras==='function')renderExtras(week);
 $('reminders').innerHTML=S.meds.filter(m=>m.refill&&m.refill<=14).map(m=>`<p>🔔 Refill soon: ${m.name} (~${m.refill} days)</p>`).join('')||'<p class="muted">No refill reminders due.</p>';
 }
-render();if(!S.profile.name)setTimeout(openOnboard,600);
+/* ===== v1.1.0 DeepSeek-recommendation additions ===== */
+const CAT_AREAS=['Cough','Phlegm / mucus','Chest tightness','Breathlessness on hills or stairs','Activity limitation at home','Confidence leaving home','Sleep','Energy'];
+const MOOD_Q=[['Little interest or pleasure in doing things','phq'],['Feeling down, depressed, or hopeless','phq'],['Feeling nervous, anxious, or on edge','gad'],['Not being able to stop or control worrying','gad']];
+const TEACH_STEPS=['Prepared device as directed','Breathed out away from device','Sealed lips / positioned device correctly','Inhaled with the right speed for this device','Held breath briefly if able','Rinsed mouth after steroid inhaler (if applicable)','Can explain the steps back in own words'];
+function buildExtras(){
+ $('catItems').innerHTML=CAT_AREAS.map((a,i)=>`<label for="cat${i}">${a} (0 = no impact, 5 = greatest impact)</label><select id="cat${i}" class="catSel" onchange="updateCat()">${[0,1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select>`).join('');
+ $('moodItems').innerHTML=MOOD_Q.map((q,i)=>`<label for="mood${i}">${q[0]}</label><select id="mood${i}" onchange="updateMood()"><option value="0">Not at all</option><option value="1">Several days</option><option value="2">More than half the days</option><option value="3">Nearly every day</option></select>`).join('');
+ $('teachSteps').innerHTML=TEACH_STEPS.map((t,i)=>`<label><input type="checkbox" class="teachStep" style="width:auto"> ${t}</label><br>`).join('');
+ $('sev').addEventListener('input',e=>$('sevVal').textContent=e.target.value);
+ updateCat();updateMood();
+}
+function catBand(t){return t<=9?'low impact range':t<=20?'medium impact range':t<=30?'high impact range':'very high impact range'}
+function updateCat(){let t=[...document.querySelectorAll('.catSel')].reduce((a,x)=>a+ +x.value,0);$('catTotal').textContent=t;$('catBand').textContent='('+catBand(t)+' — discuss with your clinician)';return t}
+function saveCat(){let items=[...document.querySelectorAll('.catSel')].map(x=>+x.value);let total=items.reduce((a,b)=>a+b,0);
+ S.cat=S.cat.filter(c=>c.date!==today());S.cat.push({date:today(),items,total,mmrc:+$('mmrcNow').value});save();render();alert('CAT '+total+'/40 and mMRC '+$('mmrcNow').value+' saved. Discuss the result and any change of 2+ CAT points with your clinician.')}
+function updateMood(){let v=[0,1,2,3].map(i=>+$('mood'+i).value);let phq=v[0]+v[1],gad=v[2]+v[3];
+ $('moodResult').innerHTML=`<b>PHQ-2: ${phq}/6 · GAD-2: ${gad}/6.</b> `+((phq>=3||gad>=3)?'At/above the screening cutoff — please discuss with your clinician, who may use PHQ-9/GAD-7. This is not a diagnosis.':'Below the screening cutoff today. This does not rule out depression or anxiety — tell your clinician if symptoms persist.');
+ return{phq,gad}}
+function saveMood(){let m=updateMood();S.mood=S.mood.filter(x=>x.date!==today());S.mood.push({date:today(),phq:m.phq,gad:m.gad});save();render();alert('Screen saved on this device. '+(m.phq>=3||m.gad>=3?'Please discuss it with your clinician.':'Discuss persistent symptoms with your clinician.'))}
+function addExacerbation(){if(!$('exacDate').value)return alert('Enter the flare-up date');
+ if(S.exacerbations.some(e=>e.date===$('exacDate').value&&e.type===$('exacType').value))return alert('That flare-up is already recorded.');
+ S.exacerbations.push({date:$('exacDate').value,type:$('exacType').value,note:$('exacNote').value.trim()});S.exacerbations.sort((a,b)=>a.date.localeCompare(b.date));save();render()}
+function addGoal(){let t=$('goalText').value.trim();if(!t)return alert('Enter a goal');
+ if(S.goals.some(g=>g.text.toLowerCase()===t.toLowerCase()))return alert('That goal is already listed.');
+ S.goals.push({text:t,target:Math.min(7,Math.max(1,+$('goalTarget').value||3)),checks:{}});$('goalText').value='';save();render()}
+function toggleGoal(i){let d=today();S.goals[i].checks=S.goals[i].checks||{};S.goals[i].checks[d]=!S.goals[i].checks[d];save();render()}
+function saveActivity(){let mins=+$('actMinutes').value;if(!mins)return alert('Enter activity minutes');
+ S.activity.push({date:today(),type:$('actType').value.trim()||'Activity',minutes:mins,breath:+$('actBreath').value});save();render()}
+function saveRehab(){S.rehab={status:$('rehabStatus').value,program:$('rehabProgram').value.trim()};save();render();alert('Rehab status saved. Ask your clinician about referral if not discussed.')}
+function saveQuit(){S.quit={date:$('quitDate').value,reasons:$('quitReasons').value.trim(),triggers:$('quitTriggers').value.trim(),support:$('quitSupport').value.trim()};save();render();alert('Quit plan saved. Free help: 1-800-QUIT-NOW.')}
+function saveTeachBack(){let done=[...document.querySelectorAll('.teachStep')].filter(x=>x.checked).length;
+ S.teachback.push({date:today(),device:$('teachDevice').value,steps:done,total:TEACH_STEPS.length,confidence:$('teachConfidence').value,with:$('teachWith').value.trim()});save();render();
+ alert(done<TEACH_STEPS.length||$('teachConfidence').value.startsWith('Not sure')?'Teach-back saved. Please ask a clinician or pharmacist to watch your technique and correct any steps.':'Teach-back saved. Recheck technique at visits, especially if your device changes.')}
+function savePlan(){S.profile.green=$('planGreenIn').value.trim();S.profile.yellow=$('planYellowIn').value.trim();S.profile.red=$('planRedIn').value.trim();
+ S.planMeta={source:$('planSource').value,author:$('planAuthor').value.trim(),date:$('planDate').value,reviewDate:$('planReviewDate').value};
+ save();render();$('planStatus').textContent=S.planMeta.source?'✅ Clinician-authored plan saved with provenance.':'⚠️ Saved, but provenance is incomplete — add where the plan came from and its date.'}
+function saveRescuePlan(){let max=+$('rescueMax').value||null;
+ S.rescuePlan={max,instructions:$('rescueInstructions').value.trim(),source:$('rescueSource').value.trim(),date:$('rescueDate').value};save();render();
+ alert(max?'Clinician rescue maximum saved. The app will not advise extra puffs beyond it.':'Saved without a maximum. Ask your clinician what your 24-hour maximum should be.')}
+function saveConsent(){if(!$('consentCheck').checked)return alert('Tick the box to record consent, or choose Use without saving.');
+ S.consent={granted:true,date:new Date().toISOString(),version:'1.1.0'};save();render()}
+function declineConsent(){$('consentStatus').textContent='You can look around. Entries you save will still be stored by this browser unless you delete them — use More → Export, backup & delete to remove them, or close without saving entries.';$('consentBanner').hidden=false}
+function quickStart(){closeOnboard();tab('home')}
+function setTextSize(v){S.settings.textSize=v;save();applySettings()}
+function toggleContrast(){S.settings.contrast=!S.settings.contrast;save();applySettings()}
+function applySettings(){document.body.classList.toggle('large',S.settings.textSize==='large');document.body.classList.toggle('xlarge',S.settings.textSize==='xlarge');document.body.classList.toggle('contrast',!!S.settings.contrast)}
+function sendFeedback(){let b=$('feedbackText').value.trim();location.href='mailto:nadir.md@gmail.com?subject='+encodeURIComponent('COPD Care Companion v1.1.0 feedback')+'&body='+encodeURIComponent(b+'\n\n(Please do not include personal health details.)')}
+function icsDate(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}
+function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function makeICS(events){let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CRF//COPD Care Companion 1.1.0//EN'];
+ events.forEach((e,i)=>{lines.push('BEGIN:VEVENT','UID:copd-'+Date.now()+'-'+i+'@dirshco.github.io','DTSTAMP:'+icsDate(new Date())+'','DTSTART:'+icsDate(e.start),'SUMMARY:'+icsEscape(e.title),'DESCRIPTION:'+icsEscape(e.desc||'Open COPD Care Companion. Educational only — follow your clinician plan.'));
+ if(e.rrule)lines.push('RRULE:FREQ='+e.rrule);
+ lines.push('BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(e.title),'END:VALARM','END:VEVENT')});
+ lines.push('END:VCALENDAR');return lines.join('\r\n')}
+function nextAt(time){let[h,m]=time.split(':').map(Number);let d=new Date();d.setHours(h||9,m||0,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d}
+function downloadICS(){let freq=$('remFreq').value;download(makeICS([{title:$('remTitle').value.trim()||'COPD check-in',start:nextAt($('remTime').value),rrule:freq==='NONE'?null:freq}]),'copd-reminder.ics','text/calendar');alert('Calendar file downloaded — open it to add the reminder to your phone calendar.')}
+function downloadMedICS(){let ev=[];S.meds.forEach(m=>{if(m.time==='Morning')ev.push({title:'Take '+m.name+' ('+m.dose+')',start:nextAt($('remMorning').value),rrule:'DAILY'});if(m.time==='Evening')ev.push({title:'Take '+m.name+' ('+m.dose+')',start:nextAt($('remEvening').value),rrule:'DAILY'})});
+ if(!ev.length)return alert('Add a morning or evening medication first. As-needed medicines are not put on a daily calendar.');
+ download(makeICS(ev),'copd-medication-reminders.ics','text/calendar');alert('Medication calendar file downloaded — open it to add reminders. It lists medication names, so keep it private.')}
+function vaccPrompts(){let has=n=>S.vacc.find(v=>v.n.toLowerCase().includes(n));let out=[];
+ let flu=has('influenza')||has('flu');let fluOld=flu&&flu.d&&(Date.now()-new Date(flu.d)>365*864e5);
+ out.push(flu&&!fluOld?'✅ Influenza recorded '+(flu.d||'')+' — ask each year about the current season vaccine.':'💉 <b>Influenza:</b> yearly vaccine is generally recommended — ask your clinician/pharmacist about this season.');
+ out.push(has('covid')?'✅ COVID-19 recorded — ask whether a current-season dose is due.':'💉 <b>COVID-19:</b> ask your clinician whether a current dose is due for you.');
+ out.push(has('pneumococcal')||has('pneumonia')?'✅ Pneumococcal recorded — ask if any further dose is due.':'💉 <b>Pneumococcal:</b> lung disease can affect eligibility — ask your clinician.');
+ out.push(has('rsv')?'✅ RSV recorded.':'💉 <b>RSV:</b> eligibility depends on age/risk — ask your clinician.');
+ out.push(has('tdap')||has('tetanus')?'✅ Tdap/tetanus recorded — boosters are generally every 10 years; confirm your date.':'💉 <b>Tdap/Td:</b> ask whether a tetanus booster (generally every 10 years) is due.');
+ out.push(has('zoster')||has('shingles')?'✅ Zoster (shingles) recorded.':'💉 <b>Zoster (shingles):</b> ask your clinician if age/immune status makes you eligible.');
+ return out.map(x=>`<p>${x}</p>`).join('')}
+function renderExtras(week){
+ let p=S.profile,pm=S.planMeta;
+ $('planProvenance').innerHTML=pm.source?`<b>Plan provenance:</b> ${esc(pm.source)}${pm.author?' · '+esc(pm.author):''}${pm.date?' · plan date '+esc(pm.date):''}${pm.reviewDate?' · review by '+esc(pm.reviewDate):''}`:'<b>Plan provenance:</b> not recorded yet. Enter your clinician-authored plan below so you and caregivers know its source and date.';
+ if(document.activeElement!==$('planGreenIn')){$('planSource').value=pm.source||'';$('planAuthor').value=pm.author||'';$('planDate').value=pm.date||'';$('planReviewDate').value=pm.reviewDate||'';$('planGreenIn').value=p.green||'';$('planYellowIn').value=p.yellow||'';$('planRedIn').value=p.red||''}
+ $('redFlagClinician').textContent=p.doc?('Your clinician: '+p.doc+(p.docPhone?' · '+p.docPhone:'')):'Add your clinician contact in onboarding/Profile.';
+ let rp=S.rescuePlan;$('rescuePlanShow').innerHTML=rp.max?`<b>Clinician-entered maximum:</b> ${esc(rp.max)} puffs/24h${rp.source?' · source '+esc(rp.source):''}${rp.date?' · '+esc(rp.date):''}${rp.instructions?'<br>'+esc(rp.instructions):''}`:'<b>No clinician-entered maximum recorded.</b> Ask your clinician — do not guess a limit from this app.';
+ if(document.activeElement!==$('rescueInstructions')){$('rescueMax').value=rp.max||'';$('rescueInstructions').value=rp.instructions||'';$('rescueSource').value=rp.source||'';$('rescueDate').value=rp.date||''}
+ $('consentBanner').hidden=!!(S.consent&&S.consent.granted);
+ $('consentShow').textContent=S.consent&&S.consent.granted?('granted '+String(S.consent.date||'').slice(0,10)+' (v'+(S.consent.version||'')+')'):'not recorded';
+ $('vaccPrompts').innerHTML=vaccPrompts();
+ $('catHistory').innerHTML=S.cat.slice().reverse().slice(0,6).map(c=>`<p><b>${esc(c.date)}</b> CAT ${c.total}/40 (${catBand(c.total)}) · mMRC ${c.mmrc}</p>`).join('')||'<p class="muted">No CAT/mMRC saved yet.</p>';
+ let yr=S.exacerbations.filter(e=>Date.now()-new Date(e.date)<365*864e5).length;
+ $('exacCount').innerHTML=`<b>${yr}</b> flare-up(s) recorded in the past 12 months (${S.exacerbations.length} total). Discuss this history with your clinician.`;
+ $('exacList').innerHTML=S.exacerbations.slice().reverse().map(e=>`<p><b>${esc(e.date)}</b> ${esc(e.type)}${e.note?'<br>'+esc(e.note):''}</p>`).join('');
+ $('moodHistory').innerHTML=S.mood.slice().reverse().slice(0,6).map(m=>`<p><b>${esc(m.date)}</b> PHQ-2 ${m.phq}/6 · GAD-2 ${m.gad}/6${m.phq>=3||m.gad>=3?' — discuss with clinician':''}</p>`).join('')||'<p class="muted">No mood/anxiety screen saved yet.</p>';
+ let since=Date.now()-7*864e5;let wkAssess=S.assess.filter(a=>new Date(a.date)>=since).length;
+ let wkAct=S.activity.filter(a=>new Date(a.date)>=since);let wkMins=wkAct.reduce((x,a)=>x+(+a.minutes||0),0);
+ $('weeklySummary').innerHTML=`<p><b>Last 7 days:</b> ${wkAssess} daily assessment(s) · ${week} rescue puff(s) · ${wkAct.length} activity session(s), ${wkMins} minute(s).${wkAssess<7?' Missing days limit what this summary can show.':''} Bring this to your clinician visit.</p>`;
+ $('goalList').innerHTML=S.goals.map((g,i)=>{let done=Object.keys(g.checks||{}).filter(d=>g.checks[d]&&new Date(d)>=since).length;
+  return `<p><label><input type="checkbox" style="width:auto" ${g.checks&&g.checks[today()]?'checked':''} onchange="toggleGoal(${i})"> <b>${esc(g.text)}</b></label><br><span class="muted">${done} of ${g.target} target day(s) this week — tick on days you do it.</span></p>`}).join('')||'<p class="muted">No goals yet.</p>';
+ $('activityList').innerHTML=S.activity.slice().reverse().slice(0,7).map(a=>`<p><b>${esc(a.date)}</b> ${esc(a.type)} — ${a.minutes} min · breathlessness ${a.breath}/10</p>`).join('')||'<p class="muted">No activity logged yet.</p>';
+ if(document.activeElement!==$('rehabProgram')){$('rehabStatus').value=S.rehab.status||'Not discussed yet';$('rehabProgram').value=S.rehab.program||''}
+ $('quitStatusShow').innerHTML='Smoking status: <b>'+esc(p.smoke||'not recorded')+'</b>'+(S.quit.date?' · quit date '+esc(S.quit.date):'');
+ if(document.activeElement!==$('quitReasons')){$('quitDate').value=S.quit.date||'';$('quitReasons').value=S.quit.reasons||'';$('quitTriggers').value=S.quit.triggers||'';$('quitSupport').value=S.quit.support||''}
+ $('teachHistory').innerHTML=S.teachback.slice().reverse().slice(0,4).map(t=>`<p><b>${esc(t.date)}</b> ${esc(t.device)} — ${t.steps}/${t.total} steps · ${esc(t.confidence)}${t.with?' · with '+esc(t.with):''}</p>`).join('')||'<p class="muted">No teach-back check saved yet.</p>';
+}
+
+buildExtras();applySettings();render();if(!S.profile.name&&!(S.consent&&S.consent.granted))setTimeout(openOnboard,600);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

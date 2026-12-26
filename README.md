@@ -1,26 +1,29 @@
 # COPD Care Companion
 
-Public web tester version for users and physician reviewers.
+Public web tester version for users and physician reviewers. **Version 1.1.0 — updated Dec 26, 2026. Clinical review pending.**
 
 **Live app:** https://dirshco.github.io/copd-care-companion/
 
 ## What it includes
-- Mobile app layout with bottom tabs (Home, Meds, Breathe, Log, More)
-- Guided onboarding: name/initials, physician and emergency contacts, allergies (with voice dictation), baseline peak flow, smoking/oxygen, action plan, notification setup
-- Daily assessment, peak-flow log, progressive 7/14/30-day trends, rule-based Trend Coach
-- Visual medication picker for common COPD medicines (confirm dose from your own label), refill reminders
-- Rescue inhaler counter with frequent-use warning
-- Emergency card, caregiver share text, optional vaccination record
+- Mobile app layout with bottom tabs (Home, Meds, Breathe, Log, More), 13-step skippable/progressive onboarding with quick start
+- Governance pack in-app: content owner (CRF/TGRF), version, update/next-review dates, citations (GOLD, NHLBI, CDC, Smokefree.gov, 988), feedback route, changelog
+- Clinician-authored action plan with provenance (source, author/clinic, plan and review dates), word+symbol zones (not color alone), red-flag screen
+- Daily assessment with mMRC descriptors, optional peak-flow log with outlier check, progressive 7/14/30-day trends
+- Trend Coach guardrails: rule-based only (not AI/diagnosis/treatment), missing-day and severity-jump flags, discuss-with-clinician wording
+- Medication list with neutral wording (app never sets doses — exact label directions entered by user), clinician-entered rescue maximum with no redosing advice
+- CAT (8 areas, 0–40) + mMRC history, exacerbation history (past-12-month count), PHQ-2/GAD-2 screens (not diagnoses) with 988/911 resources
+- Smoking-cessation plan + quitline/Smokefree.gov, pulmonary rehab referral status + activity log, goals + weekly summary
+- Inhaler technique videos + teach-back checklist, vaccination record with CDC schedule prompts (eligibility confirmed by clinician/pharmacist)
 - Animated breathing face: pursed-lip, box 4-4-4-4, 4-7-8, diaphragmatic
-- Inhaler technique video links (MDI/spacer, dry-powder, soft-mist) plus checklist
-- Voice input where the browser supports it, large text / high contrast
-- Accordion More menu: privacy, terms, team/contributors, FAQ, export & backup, store readiness, previous CRF apps
-- Short physician-validation form (opens an email draft)
+- Accessibility: 48px targets, visible focus, text-size settings, high contrast, reduced-motion support
+- Consent notice, scoped caregiver share text, export report, backup/restore with validation, delete-all
+- Reminders: browser notifications (limits stated) plus downloadable calendar (.ics) reminders for check-ins and morning/evening medicines
+- Emergency card, AirNow link, unranked pulmonologist search links, share-app link (shares only the URL), physician-validation form
 
 ## Privacy & limitations of this static version
-- Entries are stored only in the browser (`localStorage`) on the user's device; nothing is uploaded by the app.
-- No server AI summary and no native push notifications in this static GitHub Pages version; browser notifications work only where supported/permitted.
-- Educational self-management support only. Not a medical device; does not provide medical advice, diagnosis, or treatment. Follow your clinician and personal action plan; call 911 for severe symptoms.
+- Entries are stored only in the browser (`localStorage`, unencrypted) on the user's device; nothing is uploaded by the app. Not a medical record; anyone with the unlocked device/browser profile may read entries.
+- No AI diagnosis/treatment, no automatic dose or oxygen changes, no clinician dashboard/EHR, no native push notifications in this static GitHub Pages version.
+- Educational self-management support only. Not a medical device; does not provide medical advice, diagnosis, or treatment. Follow your clinician-authored plan; call 911 for severe symptoms, 988 (U.S.) for mental-health crisis.
 - Clinical review pending. Store publication still needs a native wrapper, privacy labels, legal/clinician review, screenshots, and support/privacy URLs.
 
 Lead: Nadir Abdelrahman, MD, CMD — Combined Research Foundation (CRF) / Telegeriatric Research Fellowship (TGRF).
