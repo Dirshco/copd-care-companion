@@ -1,427 +1,158 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COPD Care Companion | Breathe Better</title>
-  <style>
-    :root {
-      --bg: #f1f5f9; --surface: #ffffff; --text: #0f172a; --text-muted: #64748b;
-      --primary: #0ea5e9; --primary-dark: #0284c7; --success: #22c55e; --warning: #eab308; --danger: #ef4444;
-      --border: #e2e8f0; --radius: 12px; --shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
-    
-    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-    header { background: var(--surface); padding: 16px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-    header h1 { font-size: 1.3rem; color: var(--primary); font-weight: 700; }
-    .card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: var(--radius); font-size: 1rem; font-weight: 500; cursor: pointer; width: 100%; transition: 0.2s; }
-    .btn:active { transform: scale(0.98); }
-    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
-    .btn-danger { background: var(--danger); }
-    .btn-sm { padding: 8px 12px; font-size: 0.9rem; width: auto; }
-    
-    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 1rem; }
-    label { font-weight: 500; margin-bottom: 4px; display: block; }
-    .hidden { display: none !important; }
-    .text-muted { color: var(--text-muted); font-size: 0.9rem; }
-    
-    /* Emergency FAB */
-    #emergency-fab { position: fixed; top: 80px; right: 16px; background: var(--danger); color: white; padding: 10px 14px; border-radius: 50px; font-weight: bold; box-shadow: var(--shadow); cursor: pointer; z-index: 30; border: none; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
-    [dir="rtl"] #emergency-fab { right: auto; left: 16px; }
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COPD Care Companion</title><meta name="description" content="Educational COPD self-management support app">
+<meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#e6f4f1;color:#123}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:#f7fbfa;box-shadow:0 0 30px #0002;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;padding:16px}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.92}
+main{padding:14px}.card{background:#fff;border:1px solid #d7e8e4;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0f766e14}
+.disclaimer{background:#fff7ed;border:2px solid #f59e0b;border-radius:16px;padding:14px;font-weight:650}
+.emergency{background:#dc2626;color:#fff;border-radius:16px;padding:16px;width:100%;border:0;font-size:18px;font-weight:800;text-align:left}
+button,.btn{background:#0f766e;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#e0f2fe;color:#075985}button.warn{background:#f59e0b;color:#111}button.danger{background:#dc2626}
+input,select,textarea{width:100%;padding:12px;border:1px solid #b9d4ce;border-radius:12px;font-size:16px;margin:6px 0 12px;background:#fff}
+label{font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tile{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:14px;text-align:center;cursor:pointer}.tile .ic{font-size:38px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:#fff;border-top:1px solid #d7e8e4;display:grid;grid-template-columns:repeat(5,1fr);z-index:6}
+nav button{background:none;color:#47635d;border-radius:0;padding:10px 2px;font-size:13px}nav button.active{color:#0f766e;border-top:3px solid #0f766e}
+.page{display:none}.page.active{display:block}.zone{border-radius:14px;padding:12px;margin:8px 0}.green{background:#dcfce7}.yellow{background:#fef9c3}.red{background:#fee2e2}
+details{background:#fff;border:1px solid #d7e8e4;border-radius:14px;padding:12px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer;font-size:17px}
+.face{width:190px;height:190px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe4c7,#f2b98a);position:relative;transition:transform 1s ease-in-out;box-shadow:inset 0 -18px 30px #0002}
+.eye{position:absolute;top:68px;width:16px;height:16px;background:#222;border-radius:50%}.eye.l{left:55px}.eye.r{right:55px}
+.mouth{position:absolute;left:50%;top:122px;transform:translateX(-50%);width:34px;height:34px;border:5px solid #9a3412;border-radius:50%;background:#7f1d1d;transition:all .8s}
+.face.inhale{transform:scale(1.07)}.face.exhale{transform:scale(.96)}.face.exhale .mouth{width:18px;height:18px}
+.big{font-size:42px;font-weight:900;text-align:center}.muted{color:#5b7370}.pill{display:inline-block;background:#ccfbf1;border-radius:999px;padding:4px 10px;margin:2px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:16px;overflow:auto}.modal.open{display:block}.sheet{max-width:460px;margin:20px auto;background:#fff;border-radius:20px;padding:20px}
+.bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#0f766e}
+@media(prefers-color-scheme:dark){body{background:#0b1f1d}.app{background:#102a27;color:#e6fffa}.card,details{background:#173a35;border-color:#24544d}input,select,textarea{background:#0f2c28;color:#fff}}
+body.large{font-size:19px}body.contrast{filter:contrast(1.25)}
+</style></head><body><div class="app">
+<header><h1>🫁 COPD Care Companion</h1><p id="greet">Your daily breathing companion</p></header>
+<main>
+<div class="disclaimer">⚠️ <strong>Educational self-management support tool.</strong> It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms.</div>
 
-    /* Navigation */
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 20; }
-    nav button { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; font-size: 0.8rem; cursor: pointer; flex: 1; }
-    nav button.active { color: var(--primary); font-weight: 600; }
-    nav button svg { width: 22px; height: 22px; fill: currentColor; }
+<section id="home" class="page active">
+<button class="emergency" onclick="show('emergencyCard');tab('more')">🚨 Emergency help<br><small>Tap for emergency card — call 911 for severe symptoms</small></button>
+<div class="card"><h2>Today</h2><div class="grid3"><div class="tile"><div class="big" id="streak">0</div>day streak</div><div class="tile"><div class="big" id="rescueToday">0</div>rescue puffs</div><div class="tile"><div class="big" id="zoneToday">—</div>zone</div></div>
+<p><button onclick="addRescue()">＋ Rescue puff used</button> <button class="secondary" onclick="voiceNote()">🎤 Voice note</button></p><p id="rescueWarn" class="muted"></p></div>
+<div class="card"><h2>Daily assessment</h2><label>Breathlessness (MRC 0–4)</label><select id="mrc"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<label>Cough / sputum / wheeze severity (0–5)</label><input type="range" id="sev" min="0" max="5" value="1">
+<label>Warning signs</label><div id="warns"></div><label>Note</label><textarea id="note" placeholder="How do you feel today?"></textarea>
+<button onclick="saveAssessment()">Save today’s assessment</button></div>
+<div class="card"><h2>Peak flow</h2><p class="muted">Baseline: <span id="baselineShow">not set</span> L/min</p><input id="peak" type="number" placeholder="Reading L/min"><button onclick="savePeak()">Save reading</button><div id="peakList"></div></div>
+<div class="card"><h2>Action plan</h2><div class="zone green"><b>🟢 Green — doing well</b><p id="planGreen">Take daily medicines, stay active.</p></div><div class="zone yellow"><b>🟡 Yellow — caution</b><p id="planYellow">Use rescue inhaler as prescribed and contact your clinician if not improving.</p></div><div class="zone red"><b>🔴 Red — urgent</b><p id="planRed">Seek urgent care / call 911 for severe breathlessness, chest pain, blue lips, or confusion.</p></div></div>
+</section>
 
-    /* Breathing Visual */
-    .breath-circle { width: 140px; height: 140px; border-radius: 50%; background: var(--primary); margin: 20px auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; font-weight: bold; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-    .breath-circle.inhale { transform: scale(1.25); }
-    .breath-circle.exhale { transform: scale(0.85); }
+<section id="meds" class="page"><div class="card"><h2>💊 Medications</h2><div id="medList"></div><h3>Add by picture</h3><p class="muted">Tap a common COPD medicine — then confirm the dose from your own label.</p><div class="grid" id="medPicker"></div>
+<h3>Add manually</h3><input id="medName" placeholder="Medication name"><input id="medDose" placeholder="Dose e.g. 2 puffs"><select id="medTime"><option>Morning</option><option>Evening</option><option>As needed</option></select><input id="medRefill" type="number" placeholder="Refill in days"><button onclick="addMed()">Add medication</button></div>
+<div class="card"><h2>🌬️ Inhaler technique videos</h2><p>Watch reputable demonstrations, then practice with the checklist.</p>
+<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Mayo+Clinic+how+to+use+metered+dose+inhaler+spacer">MDI + spacer videos</a></p>
+<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NHS+how+to+use+dry+powder+inhaler">Dry-powder inhaler videos</a></p>
+<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=National+Jewish+Health+soft+mist+inhaler+technique">Soft-mist inhaler videos</a></p>
+<label><input type="checkbox" style="width:auto"> Breathe out away from device</label><br><label><input type="checkbox" style="width:auto"> Seal lips, inhale as directed</label><br><label><input type="checkbox" style="width:auto"> Hold breath ~10 seconds if able</label><br><label><input type="checkbox" style="width:auto"> Rinse mouth after steroid inhaler</label></div></section>
 
-    /* Chart */
-    .chart { display: flex; align-items: flex-end; gap: 6px; height: 100px; padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-    .chart-bar { flex: 1; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s; position: relative; }
-    .chart-bar:hover::after { content: attr(data-val); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap; border: 1px solid var(--border); }
+<section id="breathe" class="page"><div class="card"><h2>🧘 Breathing exercise</h2>
+<select id="pattern"><option value="pursed">Pursed-lip (in 4 · out 6)</option><option value="box">Box 4-4-4-4</option><option value="478">4-7-8 relaxation</option><option value="diaph">Diaphragmatic (in 4 · out 6)</option></select>
+<div class="face" id="face"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+<div class="big" id="breathCue">Ready</div><p style="text-align:center" id="breathCount"></p>
+<p style="text-align:center"><button onclick="startBreath()">▶ Start</button> <button class="secondary" onclick="stopBreath()">⏹ Stop</button></p>
+<p class="muted">Stop if dizzy. Breathe gently — never force.</p></div></section>
 
-    /* Meds List */
-    .med-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .med-item:last-child { border-bottom: none; }
-    .med-check { width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .med-check.taken { background: var(--success); border-color: var(--success); color: white; }
+<section id="log" class="page"><div class="card"><h2>📈 Trends</h2><p id="trendNote" class="muted"></p><div id="trends"></div></div>
+<div class="card"><h2>Health log</h2><div id="history"></div></div>
+<div class="card"><h2>Trend Coach</h2><div id="coach"></div><p class="muted">Rule-based educational summary of your logged numbers — not diagnosis or treatment advice.</p></div></section>
 
-    /* RTL & Logical Properties */
-    [dir="rtl"] { text-align: start; }
-    .rtl-switch { margin-inline-start: auto; }
-    
-    /* Modal */
-    .modal { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .modal-content { background: var(--surface); padding: 20px; border-radius: var(--radius); width: 100%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+<section id="more" class="page"><h2>More</h2>
+<details id="emergencyCard"><summary>🚨 Emergency card</summary><div id="emerg"></div><p><a class="btn danger" href="tel:911">Call 911</a></p></details>
+<details><summary>👤 Profile & onboarding</summary><button onclick="openOnboard()">Open guided onboarding</button><div id="profileShow"></div></details>
+<details><summary>💉 Vaccination record (optional)</summary><div id="vacc"></div><input id="vaccName" placeholder="Vaccine e.g. Influenza"><input id="vaccDate" type="date"><button onclick="addVacc()">Add vaccine</button></details>
+<details><summary>📚 Learn</summary><p><b>Flare-up signs:</b> more breathlessness, cough, sputum change, rescue inhaler helping less.</p><p><b>Daily habits:</b> take maintenance inhalers as prescribed, stay active / pulmonary rehab, avoid smoke, keep vaccinations current, check air quality.</p><p><a target="_blank" rel="noopener" href="https://www.airnow.gov/">Today’s air quality (AirNow)</a></p>
+<h3>My questions for my clinician</h3><textarea id="question" placeholder="Type or dictate a question"></textarea><button onclick="addQuestion()">Save question</button> <button class="secondary" onclick="voiceInto('question')">🎤 Dictate</button><div id="questions"></div></details>
+<details><summary>👨‍👩‍👧 Caregiver sharing</summary><input id="careName" placeholder="Caregiver name"><label><input type="checkbox" id="careConsent" style="width:auto"> I consent to share the summary below</label><br><button onclick="careShare()">Create share text</button><textarea id="careText" rows="6"></textarea></details>
+<details><summary>🔔 Notifications</summary><button onclick="enableNotify()">Enable notifications</button> <button class="secondary" onclick="testNotify()">Test notification</button><p class="muted">Browser notifications work only where supported and permitted; in-app reminders always show here. Native store push requires the mobile wrapper.</p><div id="reminders"></div></details>
+<details><summary>♿ Accessibility</summary><button onclick="document.body.classList.toggle('large')">Large text</button> <button class="secondary" onclick="document.body.classList.toggle('contrast')">High contrast</button></details>
+<details><summary>⬇️ Export & backup</summary><button onclick="exportText()">Export report (.txt)</button> <button class="secondary" onclick="backup()">Backup JSON</button><p>Restore:</p><input type="file" id="restoreFile" accept=".json"><button onclick="restore()">Restore backup</button><hr><button class="danger" onclick="deleteAll()">Delete all my data</button></details>
+<details><summary>🩺 Physician validation</summary><p>Short form for clinicians reviewing this educational app.</p>
+<input id="docName" placeholder="Name & credentials"><input id="docSpec" placeholder="Specialty / affiliation"><input id="docEmail" placeholder="Email">
+<label>Clinical accuracy (1–5)</label><input type="range" id="docAcc" min="1" max="5" value="4"><label>Safety (1–5)</label><input type="range" id="docSafe" min="1" max="5" value="4"><label>Usability (1–5)</label><input type="range" id="docUse" min="1" max="5" value="4">
+<label><input type="checkbox" id="docCollab" style="width:auto"> Willing to be listed as collaborator if approved</label><textarea id="docComments" placeholder="Comments / corrections"></textarea>
+<button onclick="physician()">Send by email</button></details>
+<details><summary>🔒 Privacy</summary><p>This public web version stores entries only in your browser (localStorage) on this device. Nothing is sent to a server by the app. Export/share only what you choose. Clearing browser data deletes entries — keep a backup.</p></details>
+<details><summary>📜 Terms & disclaimer</summary><p>Educational self-management support only; not a medical device; no medical advice, diagnosis, or treatment. Follow your clinician and action plan. Call 911 for emergencies.</p></details>
+<details><summary>👥 Team & contributors</summary><p>Lead: Nadir Abdelrahman, MD, CMD — Combined Research Foundation (CRF) / Telegeriatric Research Fellowship (TGRF). Clinical review and collaborator listing pending physician validation.</p></details>
+<details><summary>❓ FAQ</summary><p><b>Is my data uploaded?</b> No, in this web version it stays in your browser.</p><p><b>Can it replace my doctor?</b> No.</p><p><b>What if rescue use rises?</b> Follow your action plan and contact your clinician promptly.</p></details>
+<details><summary>🏪 Store readiness</summary><p>Remaining for Apple/Google: native wrapper, privacy labels, clinician review, legal review, screenshots, support/privacy URLs.</p></details>
+<details><summary>📱 Previous CRF apps</summary><p>BrainTrain · BladderCare Connect · AI Crisis Cards · CareResponse · IMG Interview Prep</p></details>
+<details><summary>ℹ️ Version</summary><p>COPD Care Companion — public web tester version. Data: localStorage. Server AI summaries and native push are not included in this static version.</p></details>
+</section>
+</main>
+<nav><button data-t="home" class="active" onclick="tab('home')">🏠<br>Home</button><button data-t="meds" onclick="tab('meds')">💊<br>Meds</button><button data-t="breathe" onclick="tab('breathe')">🧘<br>Breathe</button><button data-t="log" onclick="tab('log')">📈<br>Log</button><button data-t="more" onclick="tab('more')">☰<br>More</button></nav>
+</div>
 
-    @media print {
-      nav, #emergency-fab, .no-print { display: none !important; }
-      body { padding: 0; background: white; }
-      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1 data-i18n="appTitle">COPD Care Companion | Breathe Better</h1>
-  </header>
+<div class="modal" id="onboard"><div class="sheet"><h2>Welcome — guided setup</h2><p class="muted">Skip anything; edit later in More → Profile.</p>
+<label>Name or initials</label><input id="oName"><label>Physician name</label><input id="oDoc"><label>Physician phone</label><input id="oDocPhone">
+<label>Emergency contact</label><input id="oEmerg"><label>Allergies</label><input id="oAllergy"><button class="secondary" onclick="voiceInto('oAllergy')">🎤 Dictate allergies</button>
+<label>Baseline peak flow (if available)</label><input id="oPeak" type="number"><label>Smoking status</label><select id="oSmoke"><option>Never</option><option>Former</option><option>Current</option><option>Prefer not to say</option></select>
+<label>Oxygen use</label><input id="oOxygen" placeholder="e.g. 2 L at night, or none">
+<label>Yellow-zone plan</label><textarea id="oYellow"></textarea><label>Red-zone plan</label><textarea id="oRed"></textarea>
+<p><button onclick="enableNotify()">🔔 Enable notifications</button></p>
+<p><button onclick="saveOnboard()">Save & start</button> <button class="secondary" onclick="closeOnboard()">Finish later</button></p></div></div>
 
-  <button id="emergency-fab" onclick="window.location.href='tel:911'">🚨 <span data-i18n="emergency">Emergency Help</span></button>
-
-  <main id="app-content" class="container">
-    <!-- HOME -->
-    <section id="tab-home">
-      <div class="card">
-        <h3 data-i18n="welcome">Welcome!</h3>
-        <p class="text-muted" data-i18n="homeSubtitle">Your daily companion for better breathing and COPD management.</p>
-      </div>
-      <div class="card" id="streak-card">
-        <h4>🔥 <span data-i18n="streak">3 day streak</span></h4>
-      </div>
-      <div class="card">
-        <h4 data-i18n="aqTitle">🌤️ Air Quality Guide</h4>
-        <p class="text-muted" data-i18n="aqDesc">Check local AQI before outdoor activities. Avoid smoke, dust, and extreme temperatures.</p>
-      </div>
-    </section>
-
-    <!-- LOG -->
-    <section id="tab-log" class="hidden">
-      <div class="card">
-        <h3 data-i18n="todayAssess">📝 Today's Assessment</h3>
-        <label data-i18n="mrcLabel">🫁 Dyspnea (MRC Scale)</label>
-        <select id="log-mrc">
-          <option value="0">0 - Not breathless لا توجد صعوبة في التنفس</option>
-          <option value="1">1 - Hurrying/hills التسرع</option>
-          <option value="2">2 - Walk slower than peers امشِ ببطء أكثر من أقرانك</option>
-          <option value="3">3 - Stop for breath after 100m توقف لالتقاط أنفاسك بعد 100 متر</option>
-          <option value="4">4 - Too breathless to leave house لا أستطيع مغادرة المنزل بسبب ضيق التنفس الشديد</option>
-        </select>
-        
-        <label data-i18n="severityLabel">📊 Symptom Severity (1-5)</label>
-        <input type="range" id="log-severity" min="1" max="5" value="2">
-        <span id="severity-val" class="text-muted">2</span>
-        
-        <label><input type="checkbox" id="log-warn"> <span data-i18n="warnSign">⚠️ Warning Signs (Increased cough, colored sputum, fever)</span></label>
-        
-        <button class="btn" onclick="saveLog()">✅ <span data-i18n="saveToday">Save Today</span></button>
-      </div>
-      
-      <div class="card">
-        <h3 data-i18n="peakTitle">📊 Peak Flow Trend</h3>
-        <div id="chart" class="chart"></div>
-        <button class="btn btn-outline btn-sm" onclick="addPeakReading()">➕ <span data-i18n="recordReading">Record Reading</span></button>
-      </div>
-    </section>
-
-    <!-- BREATHE -->
-    <section id="tab-breathe" class="hidden">
-      <div class="card">
-        <h3 data-i18n="guidedBreathe">🧘 Guided Breathing</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <button class="btn btn-outline btn-sm" onclick="setBreath('pursed')" data-i18n="pursed">Pursed Lip (4-4)</button>
-          <button class="btn btn-outline btn-sm" onclick="setBreath('box')" data-i18n="box">Box (4-4-4-4)</button>
-          <button class="btn btn-outline btn-sm" onclick="setBreath('478')" data-i18n="relax478">4-7-8 Relax</button>
-        </div>
-        <div id="breath-circle" class="breath-circle">Ready</div>
-        <p class="text-muted" style="text-align:center;" id="breath-tip" data-i18n="pursedTip">💡 Pursed-lip: inhale 4s, exhale 4s</p>
-        <div style="display:flex; gap:8px;">
-          <button class="btn" id="start-btn" onclick="startBreath()">▶️ <span data-i18n="start">Start</span></button>
-          <button class="btn btn-outline" onclick="stopBreath()">⏹️ <span data-i18n="stop">Stop</span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- MEDS -->
-    <section id="tab-meds" class="hidden">
-      <div class="card">
-        <h3 data-i18n="medsPlan">💊 Medication Plan</h3>
-        <div class="med-tabs" style="display:flex; gap:8px; margin-bottom:12px;">
-          <button class="btn btn-sm btn-outline" onclick="filterMeds('morning')">🌅 <span data-i18n="morning">Morning صباح</span></button>
-          <button class="btn btn-sm btn-outline" onclick="filterMeds('evening')">🌙 <span data-i18n="evening">Evening مساء</span></button>
-          <button class="btn btn-sm btn-outline" onclick="filterMeds('rescue')">⚡ <span data-i18n="rescue">Rescue إنقاذ</span></button>
-        </div>
-        <div id="med-list">
-          <p class="text-muted" data-i18n="noMeds">No medications added yet.</p>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="showManageMeds()" style="margin-top:10px;">✏️ <span data-i18n="manageMeds">Manage Medications</span></button>
-      </div>
-      <div class="card">
-        <h3 data-i18n="inhalerTech">🌬️ Inhaler Technique</h3>
-        <ul style="margin-inline-start: 20px; line-height: 1.8;">
-          <li data-i18n="mdiTip">✅ MDI: Shake 5s, breathe out, inhale slowly & press, hold 10s.</li>
-          <li data-i18n="dpiTip">✅ DPI: Breathe out, seal lips, inhale DEEPLY, hold breath.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- PROFILE -->
-    <section id="tab-profile" class="hidden">
-      <div class="card">
-        <h3 data-i18n="profileTitle">👤 Profile & PCP Info</h3>
-        <label><input type="checkbox" id="refill-toggle"> <span data-i18n="refillAlert">🔄 Refill Alerts</span></label>
-        <button class="btn btn-outline" onclick="exportPDF()" style="margin-top:8px;">📤 <span data-i18n="exportPDF">Export PDF</span></button>
-        <button class="btn btn-outline" onclick="backupData()" style="margin-top:8px;">💾 <span data-i18n="backup">Backup</span></button>
-        <button class="btn btn-outline" onclick="showGuide()" style="margin-top:8px;">📖 <span data-i18n="userGuide">Show User Guide Again</span></button>
-        
-        <label style="margin-top:16px;" data-i18n="langLabel">🌐 Language / اللغة</label>
-        <select id="lang-select" onchange="switchLanguage(this.value)">
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-        </select>
-        
-        <button class="btn btn-danger" onclick="resetData()" style="margin-top:12px;">🔄 <span data-i18n="resetData">Reset Demo Data</span></button>
-      </div>
-    </section>
-  </main>
-
-  <nav id="bottom-nav">
-    <button class="active" onclick="switchTab('tab-home', this)">🏠 <span data-i18n="home">Home</span></button>
-    <button onclick="switchTab('tab-log', this)">📋 <span data-i18n="log">Log</span></button>
-    <button onclick="switchTab('tab-breathe', this)">🌬️ <span data-i18n="breathe">Breathe</span></button>
-    <button onclick="switchTab('tab-meds', this)">💊 <span data-i18n="meds">Meds</span></button>
-    <button onclick="switchTab('tab-profile', this)">👤 <span data-i18n="profile">Profile</span></button>
-  </nav>
-
-  <!-- Manage Meds Modal -->
-  <div id="med-modal" class="modal hidden">
-    <div class="modal-content">
-      <h3 data-i18n="editMeds">✏️ Edit Medications</h3>
-      <button class="btn btn-outline btn-sm" onclick="hideManageMeds()" style="margin-bottom:12px;">← <span data-i18n="backToMeds">Back to Medications</span></button>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <span class="text-muted">🌅 <span data-i18n="morning">Morning صباح</span></span>
-        <span class="text-muted">🌙 <span data-i18n="evening">Evening مساء</span></span>
-        <span class="text-muted">⚡ <span data-i18n="rescue">Rescue (As needed) إنقاذ</span></span>
-      </div>
-      <input type="text" id="med-name" placeholder="Medication Name / اسم الدواء">
-      <select id="med-time">
-        <option value="morning">Morning صباح</option>
-        <option value="evening">Evening مساء</option>
-        <option value="rescue">Rescue إنقاذ</option>
-      </select>
-      <button class="btn" onclick="addMed()">➕ <span data-i18n="addMed">Add Medication</span></button>
-      <h4 style="margin-top:16px;" data-i18n="currentMeds">Current Medications</h4>
-      <div id="modal-med-list"></div>
-    </div>
-  </div>
-
-  <!-- Guide Modal -->
-  <div id="guide-modal" class="modal hidden">
-    <div class="modal-content">
-      <h3 data-i18n="appFeaturesTitle">⭐ App Features</h3>
-      <ul style="margin-inline-start: 20px; line-height: 1.6;">
-        <li data-i18n="feat1">📋 Daily Health Tracking – Log MRC score, symptoms, and warning signs</li>
-        <li data-i18n="feat2">💊 Medication Manager – Add/edit meds, track taken doses, refill reminders</li>
-        <li data-i18n="feat3">🌬️ Breathing Exercises – Guided pursed-lip, box breathing, 4-7-8 technique</li>
-        <li data-i18n="feat4">📊 Peak Flow Monitoring – Record and visualize lung function trends</li>
-        <li data-i18n="feat5">👨‍⚕️ Editable PCP & Emergency Info – Keep doctor contacts handy</li>
-        <li data-i18n="feat6">📤 Export PDF Reports – Share health summary with your care team</li>
-        <li data-i18n="feat7">🔔 Refill Alerts – Get notified when medications run low</li>
-        <li data-i18n="feat8">🌤️ Air Quality Guide – COPD-friendly outdoor recommendations</li>
-        <li data-i18n="feat9">🚨 Emergency Action – One-tap access to 911 and symptom checklist</li>
-        <li data-i18n="feat10">💾 Backup & Restore – Local data export/import for safety</li>
-      </ul>
-      <button class="btn btn-outline" onclick="hideGuide()" style="margin-top:12px;">← <span data-i18n="backToProfile">Back to Profile</span></button>
-    </div>
-  </div>
-
-  <script>
-    // --- i18n Dictionary ---
-    const i18n = {
-      en: {
-        appTitle: "COPD Care Companion | Breathe Better", emergency: "Emergency Help", welcome: "Welcome!", homeSubtitle: "Your daily companion for better breathing and COPD management.",
-        streak: "3 day streak", aqTitle: "🌤️ Air Quality Guide", aqDesc: "Check local AQI before outdoor activities. Avoid smoke, dust, and extreme temperatures.",
-        todayAssess: "📝 Today's Assessment", mrcLabel: "🫁 Dyspnea (MRC Scale)", severityLabel: "📊 Symptom Severity (1-5)", warnSign: "⚠️ Warning Signs (Increased cough, colored sputum, fever)",
-        saveToday: "Save Today", peakTitle: "📊 Peak Flow Trend", recordReading: "Record Reading", guidedBreathe: "🧘 Guided Breathing", pursed: "Pursed Lip (4-4)", box: "Box (4-4-4-4)", relax478: "4-7-8 Relax",
-        pursedTip: "💡 Pursed-lip: inhale 4s, exhale 4s", boxTip: "💡 Box: inhale 4s, hold 4s, exhale 4s, hold 4s", relax478Tip: "💡 4-7-8: inhale 4s, hold 7s, exhale 8s", start: "Start", stop: "Stop",
-        medsPlan: "💊 Medication Plan", morning: "Morning", evening: "Evening", rescue: "Rescue", noMeds: "No medications added yet.", manageMeds: "Manage Medications", inhalerTech: "🌬️ Inhaler Technique",
-        mdiTip: "✅ MDI: Shake 5s, breathe out, inhale slowly & press, hold 10s.", dpiTip: "✅ DPI: Breathe out, seal lips, inhale DEEPLY, hold breath.", profileTitle: "👤 Profile & PCP Info", refillAlert: "🔄 Refill Alerts",
-        exportPDF: "Export PDF", backup: "Backup", userGuide: "Show User Guide Again", langLabel: "🌐 Language / اللغة", resetData: "Reset Demo Data", home: "Home", log: "Log", breathe: "Breathe", meds: "Meds", profile: "Profile",
-        editMeds: "✏️ Edit Medications", backToMeds: "← Back to Medications", addMed: "Add Medication", currentMeds: "Current Medications", appFeaturesTitle: "⭐ App Features",
-        feat1: "📋 Daily Health Tracking – Log MRC score, symptoms, and warning signs", feat2: "💊 Medication Manager – Add/edit meds, track taken doses, refill reminders", feat3: "🌬️ Breathing Exercises – Guided pursed-lip, box breathing, 4-7-8 technique",
-        feat4: "📊 Peak Flow Monitoring – Record and visualize lung function trends", feat5: "👨‍⚕️ Editable PCP & Emergency Info – Keep doctor contacts handy", feat6: "📤 Export PDF Reports – Share health summary with your care team",
-        feat7: "🔔 Refill Alerts – Get notified when medications run low", feat8: "🌤️ Air Quality Guide – COPD-friendly outdoor recommendations", feat9: "🚨 Emergency Action – One-tap access to 911 and symptom checklist",
-        feat10: "💾 Backup & Restore – Local data export/import for safety", backToProfile: "← Back to Profile"
-      },
-      ar: {
-        appTitle: "رفيق رعاية مرضى الانسداد الرئوي | تنفس بشكل أفضل", emergency: "مساعدة طارئة", welcome: "مرحباً بك!", homeSubtitle: "رفيقك اليومي لتحسين التنفس وإدارة مرض الانسداد الرئوي المزمن.",
-        streak: "🔥 3 أيام متتالية", aqTitle: "🌤️ دليل جودة الهواء", aqDesc: "تحقق من مؤشر جودة الهواء المحلي قبل الأنشطة الخارجية. تجنب الدخان والغبار ودرجات الحرارة المتطرفة.",
-        todayAssess: "📝 التقييم اليومي", mrcLabel: "🫁 ضيق التنفس (مقياس MRC)", severityLabel: "📊 شدة الأعراض (1-5)", warnSign: "⚠️ علامات التحذير (زيادة السعال، بلغم ملون، حمى)",
-        saveToday: "حفظ اليوم", peakTitle: "📊 اتجاه ذروة التدفق", recordReading: "تسجيل القراءة", guidedBreathe: "🧘 تمارين التنفس الموجهة", pursed: "الشفاه المزمومة (4-4)", box: "صندوق التنفس (4-4-4-4)", relax478: "استرخاء 4-7-8",
-        pursedTip: "💡 شفاه مزمومة: شهيق 4 ثوانٍ، زفير 4 ثوانٍ", boxTip: "💡 صندوق: شهيق 4، حبس 4، زفير 4، حبس 4", relax478Tip: "💡 4-7-8: شهيق 4، حبس 7، زفير 8", start: "ابدأ", stop: "أوقف",
-        medsPlan: "💊 خطة الأدوية", morning: "الصباح", evening: "المساء", rescue: "عند الحاجة", noMeds: "لم تتم إضافة أدوية بعد.", manageMeds: "إدارة الأدوية", inhalerTech: "🌬️ تقنية البخاخ",
-        mdiTip: "✅ جرعات مقننة (MDI): رج 5 ثوانٍ، زفر، استنشق ببطء واضغط، احبس 10 ثوانٍ.", dpiTip: "✅ بودرة جافة (DPI): زفر، أطبق الشفاه، استنشق بعمق، احبس النفس.", profileTitle: "👤 الملف الشخصي وطبيبك", refillAlert: "🔄 تنبيهات إعادة التعبئة",
-        exportPDF: "تصدير PDF", backup: "نسخ احتياطي", userGuide: "عرض دليل المستخدم مرة أخرى", langLabel: "🌐 اللغة / Language", resetData: "إعادة تعيين البيانات", home: "الرئيسية", log: "السجل", breathe: "التنفس", meds: "الأدوية", profile: "الملف الشخصي",
-        editMeds: "✏️ تعديل الأدوية", backToMeds: "← العودة للأدوية", addMed: "إضافة دواء", currentMeds: "الأدوية الحالية", appFeaturesTitle: "⭐ ميزات التطبيق",
-        feat1: "📋 تتبع الصحة اليومي – تسجيل درجة MRC والأعراض وعلامات التحذير", feat2: "💊 مدير الأدوية – إضافة/تعديل الأدوية، تتبع الجرعات، تنبيهات إعادة التعبئة", feat3: "🌬️ تمارين التنفس – تمارين موجهة للشفاه المزمومة، والصندوق، و4-7-8",
-        feat4: "📊 مراقبة ذروة التدفق – تسجيل وعرض اتجاهات وظيفة الرئة", feat5: "👨‍⚕️ معلومات الطبيب والطوارئ – الاحتفاظ بجهات اتصال الأطباء في متناول اليد", feat6: "📤 تصدير تقارير PDF – مشاركة الملخص الصحي مع فريق الرعاية",
-        feat7: "🔔 تنبيهات إعادة التعبئة – إشعار عند قرب نفاد الأدوية", feat8: "🌤️ دليل جودة الهواء – توصيات للأنشطة الخارجية المناسبة لمرضى الانسداد الرئوي", feat9: "🚨 إجراء الطوارئ – وصول سريع للرقم 911 وقائمة فحص الأعراض",
-        feat10: "💾 النسخ الاحتياطي والاستعادة – تصدير/استيراد البيانات محلياً للأمان", backToProfile: "← العودة للملف الشخصي"
-      }
-    };
-
-    // --- State & Storage ---
-    let state = { lang: 'en', logs: [], meds: [], peaks: [], breathType: 'pursed', running: false, interval: null };
-    const saveState = () => localStorage.setItem('copd_state', JSON.stringify(state));
-    const loadState = () => {
-      const saved = localStorage.getItem('copd_state');
-      if (saved) state = { ...state, ...JSON.parse(saved) };
-      document.getElementById('lang-select').value = state.lang;
-      applyLanguage(state.lang);
-      renderMeds(); renderChart();
-    };
-
-    // --- Language Engine ---
-    const applyLanguage = (lang) => {
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) el.textContent = i18n[lang][key];
-      });
-      // Update dynamic tips if needed
-      if (lang === 'ar') {
-        document.getElementById('breath-tip').textContent = i18n.ar.pursedTip;
-      } else {
-        document.getElementById('breath-tip').textContent = i18n.en.pursedTip;
-      }
-    };
-    const switchLanguage = (lang) => { state.lang = lang; saveState(); applyLanguage(lang); };
-
-    // --- Navigation ---
-    const switchTab = (id, btn) => {
-      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      window.scrollTo(0,0);
-    };
-
-    // --- Breathing ---
-    const breathConfigs = { pursed: [4,4], box: [4,4,4,4], '478': [4,7,8] };
-    const breathTips = { en: {pursed: "💡 Pursed-lip: inhale 4s, exhale 4s", box: "💡 Box: inhale 4s, hold 4s, exhale 4s, hold 4s", '478': "💡 4-7-8: inhale 4s, hold 7s, exhale 8s"},
-                         ar: {pursed: "💡 شفاه مزمومة: شهيق 4 ثوانٍ، زفير 4 ثوانٍ", box: "💡 صندوق: شهيق 4، حبس 4، زفير 4، حبس 4", '478': "💡 4-7-8: شهيق 4، حبس 7، زفير 8"} };
-    const setBreath = (type) => { 
-      state.breathType = type; 
-      document.getElementById('breath-tip').textContent = breathTips[state.lang][type]; 
-    };
-    const startBreath = () => {
-      if (state.running) return;
-      state.running = true;
-      document.getElementById('start-btn').classList.add('hidden');
-      const circle = document.getElementById('breath-circle');
-      const config = breathConfigs[state.breathType];
-      let step = 0;
-      const run = () => {
-        if (!state.running) return;
-        const duration = config[step % config.length] * 1000;
-        const action = (step % 2 === 0) ? (state.lang==='ar'?'شهيق':'Inhale') : (state.lang==='ar'?'زفير':'Exhale');
-        circle.textContent = action;
-        circle.className = `breath-circle ${action === (state.lang==='ar'?'شهيق':'Inhale') ? 'inhale' : 'exhale'}`;
-        step++;
-        state.interval = setTimeout(run, duration);
-      };
-      run();
-    };
-    const stopBreath = () => {
-      state.running = false;
-      clearTimeout(state.interval);
-      document.getElementById('breath-circle').className = 'breath-circle';
-      document.getElementById('breath-circle').textContent = 'Ready';
-      document.getElementById('start-btn').classList.remove('hidden');
-    };
-
-    // --- Logging & Chart ---
-    document.getElementById('log-severity').addEventListener('input', e => document.getElementById('severity-val').textContent = e.target.value);
-    const saveLog = () => {
-      state.logs.push({
-        date: new Date().toISOString().split('T')[0],
-        mrc: document.getElementById('log-mrc').value,
-        severity: document.getElementById('log-severity').value,
-        warning: document.getElementById('log-warn').checked
-      });
-      saveState();
-      alert(state.lang==='en' ? 'Log saved!' : 'تم الحفظ!');
-    };
-    const addPeakReading = () => {
-      const val = prompt(state.lang==='en' ? 'Peak Flow (L/min):' : 'ذروة التدفق (لتر/دقيقة):');
-      if (val && !isNaN(val)) {
-        state.peaks.push(val);
-        if (state.peaks.length > 7) state.peaks.shift();
-        saveState(); renderChart();
-      }
-    };
-    const renderChart = () => {
-      const chart = document.getElementById('chart');
-      chart.innerHTML = '';
-      if (state.peaks.length === 0) { chart.innerHTML = `<p class="text-muted" style="width:100%; text-align:center">${state.lang==='en'?'No data':'لا توجد بيانات'}</p>`; return; }
-      const max = Math.max(...state.peaks, 1);
-      state.peaks.forEach(p => {
-        const bar = document.createElement('div');
-        bar.className = 'chart-bar';
-        bar.style.height = `${(p/max)*100}%`;
-        bar.setAttribute('data-val', `${p} L/min`);
-        chart.appendChild(bar);
-      });
-    };
-
-    // --- Meds ---
-    const showManageMeds = () => document.getElementById('med-modal').classList.remove('hidden');
-    const hideManageMeds = () => document.getElementById('med-modal').classList.add('hidden');
-    const addMed = () => {
-      const name = document.getElementById('med-name').value.trim();
-      const time = document.getElementById('med-time').value;
-      if (!name) return;
-      state.meds.push({ id: Date.now(), name, time, taken: false });
-      document.getElementById('med-name').value = '';
-      saveState(); renderMeds(); renderModalMeds();
-    };
-    const renderMeds = (filter = null) => {
-      const list = document.getElementById('med-list');
-      list.innerHTML = '';
-      const filtered = filter ? state.meds.filter(m => m.time === filter) : state.meds;
-      if (filtered.length === 0) { list.innerHTML = `<p class="text-muted">${i18n[state.lang].noMeds}</p>`; return; }
-      filtered.forEach(m => {
-        list.innerHTML += `<div class="med-item"><span>${m.name} <small>(${m.time})</small></span><div class="med-check ${m.taken?'taken':''}" onclick="toggleMed(${m.id})">${m.taken?'✓':''}</div></div>`;
-      });
-    };
-    const renderModalMeds = () => {
-      const list = document.getElementById('modal-med-list');
-      list.innerHTML = state.meds.length === 0 ? `<p class="text-muted">${i18n[state.lang].noMeds}</p>` : 
-        state.meds.map(m => `<div class="med-item"><span>${m.name}</span><button class="btn btn-sm btn-danger" onclick="deleteMed(${m.id})">❌</button></div>`).join('');
-    };
-    const deleteMed = (id) => { state.meds = state.meds.filter(m => m.id !== id); saveState(); renderMeds(); renderModalMeds(); };
-    const toggleMed = (id) => {
-      const med = state.meds.find(m => m.id === id);
-      if (med) { med.taken = !med.taken; saveState(); renderMeds(); }
-    };
-    const filterMeds = (type) => renderMeds(type);
-
-    // --- Profile & Data ---
-    const exportPDF = () => window.print();
-    const backupData = () => {
-      const blob = new Blob([JSON.stringify(state)], {type: 'application/json'});
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'copd_backup.json'; a.click();
-    };
-    const resetData = () => {
-      if(confirm(state.lang==='en'?'Reset all data?':'إعادة تعيين جميع البيانات؟')) {
-        localStorage.removeItem('copd_state');
-        location.reload();
-      }
-    };
-    const showGuide = () => document.getElementById('guide-modal').classList.remove('hidden');
-    const hideGuide = () => document.getElementById('guide-modal').classList.add('hidden');
-
-    // --- Init ---
-    window.addEventListener('DOMContentLoaded', loadState);
-  </script>
-</body>
-</html>
+<script>
+let S=JSON.parse(localStorage.getItem('copdCompanion')||'null')||{profile:{},meds:[],assess:[],peaks:[],rescue:[],vacc:[],questions:[],start:Date.now()};
+const save=()=>localStorage.setItem('copdCompanion',JSON.stringify(S));
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+function tab(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===id));render()}
+function show(id){let d=$(id);if(d)d.open=true}
+$('warns').innerHTML=['More breathless','More cough','Sputum color change','Fever','Rescue helps less','Swollen ankles'].map(w=>`<label class="pill"><input type="checkbox" class="warn" value="${w}" style="width:auto"> ${w}</label>`).join('');
+const picker=[['🫁','Albuterol rescue','2 puffs as needed'],['💨','Tiotropium','1 inhalation daily'],['🌬️','Umeclidinium/vilanterol','1 inhalation daily'],['🟣','Fluticasone/salmeterol','1 inhalation twice daily'],['🔴','Budesonide/formoterol','2 puffs twice daily'],['🟠','Fluticasone/umeclidinium/vilanterol','1 inhalation daily'],['💧','Ipratropium/albuterol nebulizer','1 vial as prescribed'],['💊','Prednisone (if prescribed)','As prescribed']];
+$('medPicker').innerHTML=picker.map((m,i)=>`<div class="tile" onclick="pickMed(${i})"><div class="ic">${m[0]}</div><b>${m[1]}</b><br><small>${m[2]}</small></div>`).join('');
+function pickMed(i){$('medName').value=picker[i][1];$('medDose').value=picker[i][2];$('medTime').value=i==0||i==6?'As needed':'Morning';alert('Confirm dose from your own label, then tap Add medication.')}
+function addMed(){if(!$('medName').value)return alert('Enter medication');S.meds.push({name:$('medName').value,dose:$('medDose').value,time:$('medTime').value,refill:+$('medRefill').value||null,taken:{}});save();render()}
+function toggleTaken(i){let d=today();S.meds[i].taken[d]=!S.meds[i].taken[d];save();render()}
+function addRescue(){S.rescue.push(Date.now());save();render()}
+function saveAssessment(){let a={date:today(),mrc:+$('mrc').value,sev:+$('sev').value,warns:[...document.querySelectorAll('.warn:checked')].map(x=>x.value),note:$('note').value};S.assess=S.assess.filter(x=>x.date!=a.date);S.assess.push(a);save();render();alert('Saved')}
+function savePeak(){let v=+$('peak').value;if(!v)return;S.peaks.push({date:today(),v});save();render()}
+function addVacc(){S.vacc.push({n:$('vaccName').value,d:$('vaccDate').value});save();render()}
+function addQuestion(){if($('question').value){S.questions.push($('question').value);$('question').value='';save();render()}}
+function voiceInto(id){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice input not supported in this browser — please type.');let r=new R();r.lang='en-US';r.onresult=e=>{$(id).value=e.results[0][0].transcript};r.start()}
+function voiceNote(){voiceInto('note')}
+function openOnboard(){$('onboard').classList.add('open')}function closeOnboard(){$('onboard').classList.remove('open')}
+function saveOnboard(){S.profile={name:$('oName').value,doc:$('oDoc').value,docPhone:$('oDocPhone').value,emerg:$('oEmerg').value,allergy:$('oAllergy').value,peak:$('oPeak').value,smoke:$('oSmoke').value,oxygen:$('oOxygen').value,yellow:$('oYellow').value,red:$('oRed').value};save();closeOnboard();render()}
+async function enableNotify(){if(!('Notification'in window))return alert('Notifications not supported here; in-app reminders will show.');let p=await Notification.requestPermission();alert('Notification permission: '+p)}
+function testNotify(){if('Notification'in window&&Notification.permission=='granted')new Notification('COPD Care Companion',{body:'Test reminder'});else alert('Enable notifications first')}
+function exportText(){let t=`COPD Care Companion report\n${new Date().toLocaleString()}\nName: ${S.profile.name||''}\nAllergies: ${S.profile.allergy||''}\nMedications:\n${S.meds.map(m=>'- '+m.name+' '+m.dose+' '+m.time).join('\n')}\nRescue puffs total: ${S.rescue.length}\nAssessments:\n${S.assess.map(a=>a.date+' MRC '+a.mrc+' severity '+a.sev+' '+a.warns.join(',')).join('\n')}\nEducational only — not medical advice.`;download(t,'copd-report.txt','text/plain')}
+function backup(){download(JSON.stringify(S,null,2),'copd-backup.json','application/json')}
+function download(t,n,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click()}
+async function restore(){let f=$('restoreFile').files[0];if(!f)return;S=JSON.parse(await f.text());save();render();alert('Restored')}
+function deleteAll(){if(confirm('Delete all data on this device?')){localStorage.removeItem('copdCompanion');location.reload()}}
+function careShare(){if(!$('careConsent').checked)return alert('Please tick consent');$('careText').value=`Hi ${$('careName').value}, sharing my COPD summary: rescue puffs total ${S.rescue.length}; medications ${S.meds.map(m=>m.name).join(', ')}; allergies ${S.profile.allergy||'none listed'}. Educational app summary.`}
+function physician(){let b=`Name: ${$('docName').value}\nSpecialty: ${$('docSpec').value}\nEmail: ${$('docEmail').value}\nAccuracy: ${$('docAcc').value}/5 Safety: ${$('docSafe').value}/5 Usability: ${$('docUse').value}/5\nCollaborator: ${$('docCollab').checked}\nComments: ${$('docComments').value}`;location.href='mailto:nadir.md@gmail.com?subject='+encodeURIComponent('COPD Care Companion physician validation')+'&body='+encodeURIComponent(b)}
+let breathTimer=null;
+function startBreath(){stopBreath();let pats={pursed:[['Breathe in',4],['Pursed-lip out',6]],box:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]],'478':[['Breathe in',4],['Hold',7],['Breathe out',8]],diaph:[['Belly in',4],['Slowly out',6]]};let steps=pats[$('pattern').value],i=0,cyc=1;
+let run=()=>{let[label,sec]=steps[i];$('breathCue').textContent=label;$('breathCount').textContent='Cycle '+cyc+' · '+sec+' sec';$('face').className='face '+(label.includes('in')?'inhale':label.includes('out')?'exhale':'');breathTimer=setTimeout(()=>{i++;if(i>=steps.length){i=0;cyc++}run()},sec*1000)};run()}
+function stopBreath(){clearTimeout(breathTimer);$('breathCue').textContent='Ready';$('face').className='face'}
+function render(){let p=S.profile;$('greet').textContent=p.name?('Welcome, '+p.name):'Your daily breathing companion';$('baselineShow').textContent=p.peak||'not set';
+if(p.yellow)$('planYellow').textContent=p.yellow;if(p.red)$('planRed').textContent=p.red;
+let rt=S.rescue.filter(t=>new Date(t).toISOString().slice(0,10)==today()).length;$('rescueToday').textContent=rt;
+let week=S.rescue.filter(t=>Date.now()-t<7*864e5).length;$('rescueWarn').textContent=week>=8?'⚠️ Rescue use is frequent this week — follow your action plan and contact your clinician promptly.':('Rescue puffs this week: '+week);
+let dates=[...new Set(S.assess.map(a=>a.date))].sort();$('streak').textContent=dates.length;
+let last=S.assess[S.assess.length-1];$('zoneToday').textContent=last?(last.warns.length>=2||last.mrc>=3?'🟡': '🟢'):'—';
+$('medList').innerHTML=S.meds.length?S.meds.map((m,i)=>`<p><label><input type="checkbox" style="width:auto" ${m.taken[today()]?'checked':''} onchange="toggleTaken(${i})"> <b>${m.name}</b> ${m.dose} · ${m.time}${m.refill?' · refill ~'+m.refill+'d':''}</label></p>`).join(''):'<p class="muted">No medications yet — add by picture below.</p>';
+$('peakList').innerHTML=S.peaks.slice(-7).map(x=>`<span class="pill">${x.date}: ${x.v}</span>`).join('');
+$('history').innerHTML=S.assess.slice().reverse().map(a=>`<p><b>${a.date}</b> MRC ${a.mrc} · severity ${a.sev} · ${a.warns.join(', ')}<br>${a.note||''}</p>`).join('')||'<p class="muted">No entries yet.</p>';
+let days=Math.max(1,Math.floor((Date.now()-S.start)/864e5)+1);let win=days>=30?30:days>=14?14:days>=7?7:days;
+$('trendNote').textContent=`Showing last ${win} day(s). 7-day view unlocks after week 1, 14-day after week 2, 30-day after one month, then rolling.`;
+let recent=S.assess.filter(a=>Date.now()-new Date(a.date)<win*864e5);
+$('trends').innerHTML=recent.map(a=>`<p>${a.date} severity ${a.sev}/5</p><div class="bar"><i style="width:${a.sev*20}%"></i></div>`).join('')||'<p class="muted">Save daily assessments to see trends.</p>';
+$('coach').innerHTML=recent.length?`<p>Logged ${recent.length} day(s) in this window. Average severity ${(recent.reduce((s,a)=>s+a.sev,0)/recent.length).toFixed(1)}/5. Rescue puffs this week: ${week}. Discuss rising rescue use or warning signs with your clinician.</p>`:'<p class="muted">Add a few daily entries for a summary.</p>';
+$('emerg').innerHTML=`<p><b>${p.name||'Name not set'}</b><br>Allergies: ${p.allergy||'—'}<br>Physician: ${p.doc||'—'} ${p.docPhone||''}<br>Emergency contact: ${p.emerg||'—'}<br>Baseline peak flow: ${p.peak||'—'}<br>Oxygen: ${p.oxygen||'—'}<br>Medications: ${S.meds.map(m=>m.name).join(', ')||'—'}</p>`;
+$('profileShow').innerHTML=`<p>${p.name||''} · ${p.doc||''} · Allergies: ${p.allergy||'—'} · Smoking: ${p.smoke||'—'}</p>`;
+$('vacc').innerHTML=S.vacc.map(v=>`<p>💉 ${v.n} — ${v.d}</p>`).join('');
+$('questions').innerHTML=S.questions.map(q=>`<p>• ${q}</p>`).join('');
+$('reminders').innerHTML=S.meds.filter(m=>m.refill&&m.refill<=14).map(m=>`<p>🔔 Refill soon: ${m.name} (~${m.refill} days)</p>`).join('')||'<p class="muted">No refill reminders due.</p>';
+}
+render();if(!S.profile.name)setTimeout(openOnboard,600);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
