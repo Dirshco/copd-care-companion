@@ -1,6 +1,6 @@
 # COPD Care Companion
 
-Public web tester version for users and physician reviewers. **Version 1.1.0 — updated Dec 26, 2026. Clinical review pending.**
+Public web tester version for users and physician reviewers. **Version 1.1.2 — updated Dec 26, 2026. Clinical review pending.**
 
 **Live app:** https://dirshco.github.io/copd-care-companion/
 
@@ -15,7 +15,7 @@ Public web tester version for users and physician reviewers. **Version 1.1.0 —
 - Smoking-cessation plan + quitline/Smokefree.gov, pulmonary rehab referral status + activity log, goals + weekly summary
 - Inhaler technique videos + teach-back checklist, vaccination record with CDC schedule prompts (eligibility confirmed by clinician/pharmacist)
 - Animated breathing face: pursed-lip, box 4-4-4-4, 4-7-8, diaphragmatic
-- Accessibility: 48px targets, visible focus, text-size settings, high contrast, reduced-motion support
+- Accessibility: 48px targets, visible focus, text-size settings, high contrast, reduced-motion support; top disclaimer banner dismissible via ✕ (remembered on-device; full text in More → Terms & disclaimer; emergency/red-flag warnings stay visible)
 - Consent notice, scoped caregiver share text, export report, backup/restore with validation, delete-all
 - Reminders: browser notifications (limits stated) plus downloadable calendar (.ics) reminders for check-ins and morning/evening medicines
 - Emergency card, AirNow link, unranked pulmonologist search links, share-app link (shares only the URL), physician-validation form
