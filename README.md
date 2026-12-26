@@ -1,6 +1,6 @@
 # COPD Care Companion
 
-Public web tester version for users and physician reviewers. **Version 1.1.2 — updated Dec 26, 2026. Clinical review pending.**
+Public web tester version for users and physician reviewers. **Version 1.1.3 — updated Dec 26, 2026. Clinical review pending.**
 
 **Live app:** https://dirshco.github.io/copd-care-companion/
 

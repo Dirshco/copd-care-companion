@@ -36,16 +36,33 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;ve
 .small{font-size:.92em}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:380px){.grid,.grid3{grid-template-columns:1fr 1fr}header h1{font-size:21px}}
+
+.sheetWrap{position:fixed;inset:0;z-index:40}.sheetWrap[hidden]{display:none}
+.bs-backdrop{position:absolute;inset:0;background:#000a}
+.bs-sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);max-height:88vh;overflow:auto;background:#fff;color:#123;border-radius:24px 24px 0 0;padding:10px 18px 18px;box-shadow:0 -8px 30px #0005;animation:bsUp .25s ease}
+@keyframes bsUp{from{transform:translate(-50%,30px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}
+.bs-handle{width:44px;height:5px;border-radius:99px;background:#b9d4ce;margin:4px auto 10px}
+.bs-close{position:absolute;top:8px;right:10px;width:48px;height:48px;min-height:48px;padding:0;border-radius:12px;background:transparent;color:inherit;font-size:22px;font-weight:800;line-height:1}
+.bs-actions{position:sticky;bottom:0;background:inherit;padding:12px 0 2px;display:flex;gap:10px;flex-wrap:wrap}
+.bs-actions>*{flex:1}
+.qbar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:8px 0}.qbar i{display:block;height:100%;background:#0f766e;transition:width .2s}
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;min-height:48px;background:#f0fdfa;color:#123;border:2px solid #99f6e4;border-radius:14px;font-size:17px}
+.qopt:hover{border-color:#0f766e;background:#ccfbf1}
+.qresult{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:14px}
+.chip{display:inline-block;background:#ccfbf1;color:#123;border-radius:999px;padding:6px 12px;margin:3px;font-size:.92em}
+.fab{position:fixed;bottom:96px;right:max(14px,calc(50% - 226px));z-index:7;border-radius:999px;padding:14px 18px;box-shadow:0 4px 16px #0004;font-size:16px}
+@media(prefers-color-scheme:dark){.bs-sheet{background:#173a35;color:#e6fffa}.qopt{background:#134e4a;color:#ecfdf5;border-color:#2dd4bf}.qresult{background:#134e4a;color:#ecfdf5;border-color:#2dd4bf}.chip{background:#99f6e4;color:#123}}
 </style></head><body><div class="app">
 <header><h1>🫁 COPD Care Companion</h1><p id="greet">Your daily breathing companion</p></header>
 <main>
-<div class="disclaimer" id="topDisclaimer" role="region" aria-label="Disclaimer"><button type="button" class="dismiss" aria-label="Hide disclaimer banner. The full disclaimer remains in More, Terms and disclaimer" title="Hide this banner" onclick="dismissDisclaimer()">✕</button>⚠️ <strong>COPD Care Companion is an educational self-management support tool.</strong> It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms. Clinical review pending. <span class="small">(Tap ✕ to hide this banner; full text stays in More → Terms &amp; disclaimer.)</span> Version 1.1.2 · Updated Dec 26, 2026.</div><script>try{if(localStorage.getItem('copdDisclaimerDismissed')==='1')document.getElementById('topDisclaimer').hidden=true}catch(e){}</script>
+<div class="disclaimer" id="topDisclaimer" role="region" aria-label="Disclaimer"><button type="button" class="dismiss" aria-label="Hide disclaimer banner. The full disclaimer remains in More, Terms and disclaimer" title="Hide this banner" onclick="dismissDisclaimer()">✕</button>⚠️ <strong>COPD Care Companion is an educational self-management support tool.</strong> It is not a medical device and does not provide medical advice, diagnosis, or treatment. Always follow your clinician’s guidance and personal action plan; seek urgent care or call 911 for severe symptoms. Clinical review pending. <span class="small">(Tap ✕ to hide this banner; full text stays in More → Terms &amp; disclaimer.)</span> Version 1.1.3 · Updated Dec 26, 2026.</div><script>try{if(localStorage.getItem('copdDisclaimerDismissed')==='1')document.getElementById('topDisclaimer').hidden=true}catch(e){}</script>
 <div id="consentBanner" class="notice" hidden><b>Your choice about on-device storage</b><p>This app can store entries you type in this browser on this device (localStorage). It is not encrypted and anyone using this browser profile may see it. Nothing is uploaded by the app. You can export or delete your data in More.</p><label><input type="checkbox" id="consentCheck" style="width:auto"> I understand and choose to store my entries on this device</label><p><button onclick="saveConsent()">Save my choice</button> <button class="secondary" onclick="declineConsent()">Use without saving</button></p><p id="consentStatus" role="status"></p></div>
 
 <section id="home" class="page active">
 <button class="emergency" onclick="show('emergencyCard');tab('more')">🚨 Emergency help<br><small>Tap for emergency card — call 911 for severe symptoms</small></button>
 <div class="card"><h2>Today</h2><div class="grid3"><div class="tile"><div class="big" id="streak">0</div>day streak</div><div class="tile"><div class="big" id="rescueToday">0</div>rescue puffs</div><div class="tile"><div class="big" id="zoneToday">—</div>today logged</div></div>
 <p><button onclick="addRescue()">＋ Rescue puff used</button> <button class="secondary" onclick="voiceNote()">🎤 Voice note</button></p><p id="rescueWarn" class="muted"></p></div>
+<div class="card"><h2>✅ Daily wellbeing check-in</h2><p class="muted">Educational wellbeing check-in inspired by the CAT domains — not the validated COPD Assessment Test and not a medical score.</p><div id="checkinLast"><p class="muted">No check-in yet.</p></div><p><button onclick="startCheckin()">Start check-in (7 questions)</button></p></div>
 <div class="redflags" role="region" aria-label="Red flag warning signs"><h2>🚨 Red flags — get urgent help now</h2><p>Call <b>911</b> or seek urgent care for severe or rapidly worsening breathlessness, chest pain or pressure, blue/grey lips or face, confusion, fainting, coughing blood, or rescue medicine not helping as your clinician said it should. Do not wait for this app or a trend summary.</p><p id="redFlagClinician" class="small"></p><p><a class="btn danger" href="tel:911">Call 911</a></p></div>
 <div class="card"><h2>Daily assessment</h2><label for="mrc">Breathlessness today (mMRC 0–4)</label><select id="mrc"><option value="0">0 — Breathless only with strenuous exercise</option><option value="1">1 — Short of breath hurrying or up a slight hill</option><option value="2">2 — Walks slower than others / stops at own pace</option><option value="3">3 — Stops after about 100 m or a few minutes</option><option value="4">4 — Too breathless to leave home, or when dressing</option></select>
 <label for="sev">Cough / sputum / wheeze severity (0–5): <span id="sevVal">1</span></label><input type="range" id="sev" min="0" max="5" value="1">
@@ -97,6 +114,7 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;ve
 <div class="big" id="breathCue">Ready</div><p style="text-align:center" id="breathCount"></p>
 <p style="text-align:center"><button onclick="startBreath()">▶ Start</button> <button class="secondary" onclick="stopBreath()">⏹ Stop</button></p>
 <p class="muted">Stop if dizzy. Breathe gently — never force.</p></div>
+<div class="card"><h2>🌬️ Breathing exercises</h2><p class="muted">Tap an exercise to see what it is and its steps, then start it from there.</p><p><button type="button" class="secondary" style="width:100%;text-align:left" onclick="openExSheet('pursed')">Pursed-lip breathing (in 4 · out 6) ›</button></p><p><button type="button" class="secondary" style="width:100%;text-align:left" onclick="openExSheet('box')">Box breathing 4-4-4-4 ›</button></p><p><button type="button" class="secondary" style="width:100%;text-align:left" onclick="openExSheet('478')">4-7-8 relaxation breathing ›</button></p><p><button type="button" class="secondary" style="width:100%;text-align:left" onclick="openExSheet('diaph')">Diaphragmatic (belly) breathing (in 4 · out 6) ›</button></p></div>
 <div class="card"><h2>🚶 Pulmonary rehab &amp; activity</h2>
 <p>Pulmonary rehabilitation is a supervised program of exercise, breathing strategies, and education. Ask your clinician whether a referral is right for you. Stay as active as your clinician advises; stop and seek help for chest pain, severe breathlessness, dizziness, or fainting.</p>
 <label for="rehabStatus">Rehab referral status</label><select id="rehabStatus"><option>Not discussed yet</option><option>Asked clinician</option><option>Referred</option><option>Enrolled</option><option>Completed</option><option>Not eligible / declined</option></select>
@@ -205,7 +223,7 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;ve
 <details><summary>📱 Previous CRF apps</summary><p>BrainTrain · BladderCare Connect · AI Crisis Cards · CareResponse · IMG Interview Prep</p></details>
 <details><summary>🏛️ Governance, sources &amp; feedback</summary>
 <p><b>Content owner:</b> Combined Research Foundation (CRF) / Telegeriatric Research Fellowship (TGRF). Lead: Nadir Abdelrahman, MD, CMD.</p>
-<p><b>Version:</b> 1.1.2 · <b>Content updated:</b> Dec 26, 2026 · <b>Clinical review:</b> pending — no reviewer endorsement is claimed. <b>Next scheduled content review:</b> by Jun 26, 2027, or sooner if guidance changes or feedback identifies an error.</p>
+<p><b>Version:</b> 1.1.3 · <b>Content updated:</b> Dec 26, 2026 · <b>Clinical review:</b> pending — no reviewer endorsement is claimed. <b>Next scheduled content review:</b> by Jun 26, 2027, or sooner if guidance changes or feedback identifies an error.</p>
 <p><b>Sources consulted:</b></p><ul>
 <li><a target="_blank" rel="noopener" href="https://goldcopd.org/2026-gold-report-and-pocket-guide/">GOLD 2026 Report &amp; Pocket Guide</a> — CAT/mMRC and exacerbation-history assessment.</li>
 <li><a target="_blank" rel="noopener" href="https://www.nhlbi.nih.gov/sites/default/files/publications/BreathingBetterWith-a-COPD-Diagnosis508.pdf">NHLBI: Breathing Better With a COPD Diagnosis</a> — rehab, activity, vaccines, support.</li>
@@ -215,12 +233,14 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;ve
 <h3>Feedback / report an error</h3><p class="muted">Do not include personal health details in feedback email.</p>
 <label for="feedbackText">Feedback</label><textarea id="feedbackText" placeholder="What is unclear, wrong, or hard to use?"></textarea>
 <p><button onclick="sendFeedback()">Send feedback by email</button> <a class="btn secondary" target="_blank" rel="noopener" href="https://github.com/Dirshco/copd-care-companion/issues">GitHub issues ↗</a></p>
-<p class="small">Changelog 1.1.2: top disclaimer banner can be hidden with the ✕ button (remembered on this device; full disclaimer stays in More → Terms &amp; disclaimer; emergency and red-flag warnings cannot be hidden). Changelog 1.1.1: fixed invisible Home/onboarding text in dark mode. Changelog 1.1.0: governance/citations, clinician-plan provenance, red flags, Trend Coach guardrails, clinician rescue maximum, accessibility, CAT/mMRC, exacerbation history, quit-smoking and rehab/activity, PHQ-2/GAD-2, inhaler teach-back, vaccine prompts, consent/export/delete, goals/weekly summary, calendar (.ics) reminders.</p></details>
+<p class="small">Changelog 1.1.3: quiz-style wellbeing check-in as a bottom sheet (7 plain-language questions, result chips and band, red-flag answers surface red-zone/emergency guidance) and bottom-sheet detail views for medications and breathing exercises. Changelog 1.1.2: top disclaimer banner can be hidden with the ✕ button (remembered on this device; full disclaimer stays in More → Terms &amp; disclaimer; emergency and red-flag warnings cannot be hidden). Changelog 1.1.1: fixed invisible Home/onboarding text in dark mode. Changelog 1.1.0: governance/citations, clinician-plan provenance, red flags, Trend Coach guardrails, clinician rescue maximum, accessibility, CAT/mMRC, exacerbation history, quit-smoking and rehab/activity, PHQ-2/GAD-2, inhaler teach-back, vaccine prompts, consent/export/delete, goals/weekly summary, calendar (.ics) reminders.</p></details>
 </section>
 </main>
 <nav><button data-t="home" class="active" onclick="tab('home')">🏠<br>Home</button><button data-t="meds" onclick="tab('meds')">💊<br>Meds</button><button data-t="breathe" onclick="tab('breathe')">🧘<br>Breathe</button><button data-t="log" onclick="tab('log')">📈<br>Log</button><button data-t="more" onclick="tab('more')">☰<br>More</button></nav>
 </div>
 
+<button type="button" class="fab" id="checkinFab" onclick="startCheckin()">✅ Check-in</button>
+<div class="sheetWrap" id="sheetWrap" hidden><div class="bs-backdrop" onclick="closeSheet()"></div><div class="bs-sheet" id="bsSheet" role="dialog" aria-modal="true" aria-label="Details"><div class="bs-handle" aria-hidden="true"></div><button type="button" class="bs-close" aria-label="Close" onclick="closeSheet()">✕</button><div id="bsContent"></div><div class="bs-actions" id="bsActions"></div></div></div>
 <div class="modal" id="onboard"><div class="sheet">
 <p class="muted" id="obProgress">Guided setup · Step 1 of 13</p><div class="bar"><i id="obBar" style="width:8%"></i></div>
 <div class="obStep"><h2>👋 Welcome</h2><p>COPD Care Companion helps you log symptoms, medications, peak flow, and your action plan.</p><p class="muted">Short setup, one topic per page. Skip any step, finish later, or use Quick start — you can add details gradually in the tabs.</p><p><button class="secondary" onclick="quickStart()">⚡ Quick start (skip setup)</button></p></div>
@@ -244,7 +264,7 @@ let S;try{S=JSON.parse(localStorage.getItem('copdCompanion')||'null')}catch(e){S
 S=S&&typeof S==='object'?S:{};
 S.profile=S.profile||{};S.meds=S.meds||[];S.assess=S.assess||[];S.peaks=S.peaks||[];S.rescue=S.rescue||[];S.vacc=S.vacc||[];S.questions=S.questions||[];S.start=S.start||Date.now();
 S.cat=S.cat||[];S.exacerbations=S.exacerbations||[];S.mood=S.mood||[];S.goals=S.goals||[];S.activity=S.activity||[];S.teachback=S.teachback||[];
-S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};S.consent=S.consent||null;
+S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};S.consent=S.consent||null;S.checkins=S.checkins||[];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>localStorage.setItem('copdCompanion',JSON.stringify(S));
 function dismissDisclaimer(){try{localStorage.setItem('copdDisclaimerDismissed','1')}catch(e){}let b=$('topDisclaimer');if(b)b.hidden=true}
@@ -271,19 +291,19 @@ function showOb(){document.querySelectorAll('.obStep').forEach((el,i)=>el.hidden
 function obNav(d){if(obStep===OB_TOTAL-1&&d>0)return saveOnboard();obStep=Math.min(OB_TOTAL-1,Math.max(0,obStep+d));showOb()}
 function openOnboard(){let p=S.profile;$('oName').value=p.name||'';$('oDoc').value=p.doc||'';$('oDocPhone').value=p.docPhone||'';$('oEmerg').value=p.emerg||'';$('oAllergy').value=p.allergy||'';$('oPeak').value=p.peak||'';$('oSmoke').value=p.smoke||'Never';$('oOxygen').value=p.oxygen||'';$('oGreen').value=p.green||'';$('oYellow').value=p.yellow||'';$('oRed').value=p.red||'';obStep=0;showOb();$('onboard').classList.add('open')}function closeOnboard(){$('onboard').classList.remove('open')}
 function findPulm(){let zip=$('pulmZip').value.trim();if(!/^\d{5}$/.test(zip))return alert('Enter a 5-digit ZIP code');let q='pulmonologist near '+zip+' within '+$('pulmRadius').value+($('pulmIns').value.trim()?' accepting '+$('pulmIns').value.trim():'')+($('pulmTele').checked?' telehealth':'');let enc=encodeURIComponent(q);$('pulmLinks').innerHTML='<p class="muted">Unranked public search links — verify credentials, insurance, and availability:</p>'+[['Google search','https://www.google.com/search?q='+enc],['Bing search','https://www.bing.com/search?q='+enc],['Healthgrades','https://www.healthgrades.com/usearch?what='+encodeURIComponent('Pulmonology')+'&where='+zip],['Zocdoc','https://www.zocdoc.com/search?address='+zip+'&q='+encodeURIComponent('Pulmonologist')]].map(l=>'<p><a class="btn" target="_blank" rel="noopener" href="'+l[1]+'">'+l[0]+' ↗</a></p>').join('')}
-function saveOnboard(){if($('oConsent')&&$('oConsent').checked)S.consent={granted:true,date:new Date().toISOString(),version:'1.1.2'};S.profile={name:$('oName').value,doc:$('oDoc').value,docPhone:$('oDocPhone').value,emerg:$('oEmerg').value,allergy:$('oAllergy').value,peak:$('oPeak').value,smoke:$('oSmoke').value,oxygen:$('oOxygen').value,green:$('oGreen').value,yellow:$('oYellow').value,red:$('oRed').value};S.planMeta=Object.assign({},S.planMeta,{source:S.planMeta.source||'Entered in guided setup — confirm clinician source in Action plan'});document.querySelectorAll('.oVacc:checked').forEach(x=>{if(!S.vacc.some(v=>v.n===x.value))S.vacc.push({n:x.value,d:''})});save();closeOnboard();render()}
+function saveOnboard(){if($('oConsent')&&$('oConsent').checked)S.consent={granted:true,date:new Date().toISOString(),version:'1.1.3'};S.profile={name:$('oName').value,doc:$('oDoc').value,docPhone:$('oDocPhone').value,emerg:$('oEmerg').value,allergy:$('oAllergy').value,peak:$('oPeak').value,smoke:$('oSmoke').value,oxygen:$('oOxygen').value,green:$('oGreen').value,yellow:$('oYellow').value,red:$('oRed').value};S.planMeta=Object.assign({},S.planMeta,{source:S.planMeta.source||'Entered in guided setup — confirm clinician source in Action plan'});document.querySelectorAll('.oVacc:checked').forEach(x=>{if(!S.vacc.some(v=>v.n===x.value))S.vacc.push({n:x.value,d:''})});save();closeOnboard();render()}
 async function enableNotify(){if(!('Notification'in window))return alert('Notifications not supported here; in-app reminders will show.');let p=await Notification.requestPermission();alert('Notification permission: '+p)}
 function testNotify(){if('Notification'in window&&Notification.permission=='granted')new Notification('COPD Care Companion',{body:'Test reminder'});else alert('Enable notifications first')}
-function exportText(){let lines=['COPD Care Companion report (educational only — not medical advice)','Version 1.1.2 · '+new Date().toLocaleString(),'Name: '+(S.profile.name||''),'Allergies: '+(S.profile.allergy||''),'Clinician: '+(S.profile.doc||'')+' '+(S.profile.docPhone||''),'','Clinician-authored action plan','Source: '+(S.planMeta.source||'not recorded')+' · Author: '+(S.planMeta.author||'')+' · Plan date: '+(S.planMeta.date||'')+' · Review by: '+(S.planMeta.reviewDate||''),'GREEN: '+(S.profile.green||''),'YELLOW: '+(S.profile.yellow||''),'RED: '+(S.profile.red||''),'','Rescue plan (clinician-entered)','Maximum puffs/24h: '+(S.rescuePlan.max||'not entered')+' · Source: '+(S.rescuePlan.source||'')+' · Date: '+(S.rescuePlan.date||''),'Instructions: '+(S.rescuePlan.instructions||''),'Rescue puffs total logged: '+S.rescue.length,'','Medications:'].concat(S.meds.map(m=>'- '+m.name+' | '+m.dose+' | '+m.time)).concat(['','Daily assessments:']).concat(S.assess.map(a=>a.date+' mMRC '+a.mrc+' severity '+a.sev+'/5 '+(a.warns||[]).join(', ')+(a.note?' — '+a.note:''))).concat(['','CAT/mMRC:']).concat(S.cat.map(c=>c.date+' CAT '+c.total+'/40 mMRC '+c.mmrc)).concat(['','Exacerbations:']).concat(S.exacerbations.map(e=>e.date+' '+e.type+(e.note?' — '+e.note:''))).concat(['','PHQ-2/GAD-2 screens (not diagnoses):']).concat(S.mood.map(m=>m.date+' PHQ-2 '+m.phq+'/6 GAD-2 '+m.gad+'/6')).concat(['','Vaccinations:']).concat(S.vacc.map(v=>'- '+v.n+' '+(v.d||'')+(v.next?' next/ask by '+v.next:''))).concat(['','Goals:']).concat(S.goals.map(g=>'- '+g.text+' ('+g.target+' days/week)')).concat(['','Activity (last entries):']).concat(S.activity.slice(-14).map(a=>a.date+' '+a.type+' '+a.minutes+' min, breathlessness '+a.breath+'/10')).concat(['','Discuss this summary with your clinician. Seek urgent care/call 911 for red-flag symptoms.']);
+function exportText(){let lines=['COPD Care Companion report (educational only — not medical advice)','Version 1.1.3 · '+new Date().toLocaleString(),'Name: '+(S.profile.name||''),'Allergies: '+(S.profile.allergy||''),'Clinician: '+(S.profile.doc||'')+' '+(S.profile.docPhone||''),'','Clinician-authored action plan','Source: '+(S.planMeta.source||'not recorded')+' · Author: '+(S.planMeta.author||'')+' · Plan date: '+(S.planMeta.date||'')+' · Review by: '+(S.planMeta.reviewDate||''),'GREEN: '+(S.profile.green||''),'YELLOW: '+(S.profile.yellow||''),'RED: '+(S.profile.red||''),'','Rescue plan (clinician-entered)','Maximum puffs/24h: '+(S.rescuePlan.max||'not entered')+' · Source: '+(S.rescuePlan.source||'')+' · Date: '+(S.rescuePlan.date||''),'Instructions: '+(S.rescuePlan.instructions||''),'Rescue puffs total logged: '+S.rescue.length,'','Medications:'].concat(S.meds.map(m=>'- '+m.name+' | '+m.dose+' | '+m.time)).concat(['','Daily assessments:']).concat(S.assess.map(a=>a.date+' mMRC '+a.mrc+' severity '+a.sev+'/5 '+(a.warns||[]).join(', ')+(a.note?' — '+a.note:''))).concat(['','CAT/mMRC:']).concat(S.cat.map(c=>c.date+' CAT '+c.total+'/40 mMRC '+c.mmrc)).concat(['','Wellbeing check-ins (educational, not the CAT):']).concat((S.checkins||[]).map(c=>c.date+' total '+c.total+'/35 ('+c.items.join(',')+')')).concat(['','Exacerbations:']).concat(S.exacerbations.map(e=>e.date+' '+e.type+(e.note?' — '+e.note:''))).concat(['','PHQ-2/GAD-2 screens (not diagnoses):']).concat(S.mood.map(m=>m.date+' PHQ-2 '+m.phq+'/6 GAD-2 '+m.gad+'/6')).concat(['','Vaccinations:']).concat(S.vacc.map(v=>'- '+v.n+' '+(v.d||'')+(v.next?' next/ask by '+v.next:''))).concat(['','Goals:']).concat(S.goals.map(g=>'- '+g.text+' ('+g.target+' days/week)')).concat(['','Activity (last entries):']).concat(S.activity.slice(-14).map(a=>a.date+' '+a.type+' '+a.minutes+' min, breathlessness '+a.breath+'/10')).concat(['','Discuss this summary with your clinician. Seek urgent care/call 911 for red-flag symptoms.']);
 download(lines.join('\n'),'copd-report.txt','text/plain')}
-function backup(){download(JSON.stringify({app:'COPD Care Companion',version:'1.1.2',exportedAt:new Date().toISOString(),data:S},null,2),'copd-backup.json','application/json')}
+function backup(){download(JSON.stringify({app:'COPD Care Companion',version:'1.1.3',exportedAt:new Date().toISOString(),data:S},null,2),'copd-backup.json','application/json')}
 function download(t,n,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click()}
 async function restore(){let f=$('restoreFile').files[0];if(!f)return alert('Choose a backup JSON file first.');
 try{let raw=JSON.parse(await f.text());let data=raw&&raw.data?raw.data:raw;
 if(!data||typeof data!=='object'||!Array.isArray(data.meds)||!Array.isArray(data.assess))throw new Error('shape');
 let counts='medications '+(data.meds||[]).length+', assessments '+(data.assess||[]).length+', rescue entries '+(data.rescue||[]).length;
 if(!confirm('Restore this backup and replace current on-device data? Backup contains: '+counts+'.'))return;
-S=data;S.profile=S.profile||{};S.cat=S.cat||[];S.exacerbations=S.exacerbations||[];S.mood=S.mood||[];S.goals=S.goals||[];S.activity=S.activity||[];S.teachback=S.teachback||[];S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};
+S=data;S.profile=S.profile||{};S.cat=S.cat||[];S.exacerbations=S.exacerbations||[];S.mood=S.mood||[];S.goals=S.goals||[];S.activity=S.activity||[];S.teachback=S.teachback||[];S.planMeta=S.planMeta||{};S.rescuePlan=S.rescuePlan||{};S.quit=S.quit||{};S.rehab=S.rehab||{};S.settings=S.settings||{};S.checkins=S.checkins||[];
 save();applySettings();render();$('restoreStatus').textContent='✅ Backup restored ('+counts+').';}
 catch(e){$('restoreStatus').textContent='⚠️ That file could not be restored. Current data was not changed.';}}
 function deleteAll(){if(confirm('Delete all COPD Care Companion data and settings from this browser? Export a backup first if you may want it later.')&&confirm('This cannot be undone and cannot delete copies you already exported or sent. Delete now?')){localStorage.removeItem('copdCompanion');try{localStorage.removeItem('copdDisclaimerDismissed')}catch(e){}location.reload()}}
@@ -307,7 +327,7 @@ let rt=S.rescue.filter(t=>new Date(t).toISOString().slice(0,10)==today()).length
 let week=S.rescue.filter(t=>Date.now()-t<7*864e5).length;$('rescueWarn').textContent=S.rescuePlan.max?(rt>=+S.rescuePlan.max?'⚠️ You have reached the clinician-entered maximum ('+S.rescuePlan.max+' puffs in 24 hours). This app does not advise extra puffs — follow your action plan, contact your clinician, and seek urgent care for red flags.':'Rescue puffs today: '+rt+' of clinician-entered maximum '+S.rescuePlan.max+'/24h · this week: '+week):('Rescue puffs this week: '+week+'. No clinician-entered 24-hour maximum is recorded — ask your clinician what yours should be.');
 let dates=[...new Set(S.assess.map(a=>a.date))].sort();$('streak').textContent=dates.length;
 let last=S.assess[S.assess.length-1];$('zoneToday').textContent=last&&last.date===today()?'✓':'—';
-$('medList').innerHTML=S.meds.length?S.meds.map((m,i)=>`<p><label><input type="checkbox" style="width:auto" ${m.taken[today()]?'checked':''} onchange="toggleTaken(${i})"> <b>${m.name}</b> ${m.dose} · ${m.time}${m.refill?' · refill ~'+m.refill+'d':''}</label></p>`).join(''):'<p class="muted">No medications yet — add by picture below.</p>';
+$('medList').innerHTML=S.meds.length?S.meds.map((m,i)=>`<p><label><input type="checkbox" style="width:auto" ${m.taken[today()]?'checked':''} onchange="toggleTaken(${i})"> <b>${m.name}</b> ${m.dose} · ${m.time}${m.refill?' · refill ~'+m.refill+'d':''}</label> <button type="button" class="secondary" onclick="openMedSheet(${i})">Details</button></p>`).join(''):'<p class="muted">No medications yet — add by picture below.</p>';
 $('peakList').innerHTML=S.peaks.slice(-7).map(x=>`<span class="pill">${x.date}: ${x.v}</span>`).join('');
 $('history').innerHTML=S.assess.slice().reverse().map(a=>`<p><b>${a.date}</b> MRC ${a.mrc} · severity ${a.sev} · ${a.warns.join(', ')}<br>${a.note||''}</p>`).join('')||'<p class="muted">No entries yet.</p>';
 let days=Math.max(1,Math.floor((Date.now()-S.start)/864e5)+1);let win=days>=30?30:days>=14?14:days>=7?7:days;
@@ -320,7 +340,7 @@ $('emerg').innerHTML=`<p><b>${p.name||'Name not set'}</b><br>Allergies: ${p.alle
 $('profileShow').innerHTML=`<p>${p.name||''} · ${p.doc||''} · Allergies: ${p.allergy||'—'} · Smoking: ${p.smoke||'—'}</p>`;
 $('vacc').innerHTML=S.vacc.map(v=>`<p>💉 ${esc(v.n)} — ${esc(v.d||'date not recorded')}${v.next?' · next/ask by '+esc(v.next):''}</p>`).join('')||'<p class="muted">No vaccinations recorded yet.</p>';
 $('questions').innerHTML=S.questions.map(q=>`<p>• ${q}</p>`).join('');
-if(typeof renderExtras==='function')renderExtras(week);
+if(typeof renderExtras==='function')renderExtras(week);if(typeof renderCheckinLast==='function')renderCheckinLast();
 $('reminders').innerHTML=S.meds.filter(m=>m.refill&&m.refill<=14).map(m=>`<p>🔔 Refill soon: ${m.name} (~${m.refill} days)</p>`).join('')||'<p class="muted">No refill reminders due.</p>';
 }
 /* ===== v1.1.0 DeepSeek-recommendation additions ===== */
@@ -363,16 +383,16 @@ function saveRescuePlan(){let max=+$('rescueMax').value||null;
  S.rescuePlan={max,instructions:$('rescueInstructions').value.trim(),source:$('rescueSource').value.trim(),date:$('rescueDate').value};save();render();
  alert(max?'Clinician rescue maximum saved. The app will not advise extra puffs beyond it.':'Saved without a maximum. Ask your clinician what your 24-hour maximum should be.')}
 function saveConsent(){if(!$('consentCheck').checked)return alert('Tick the box to record consent, or choose Use without saving.');
- S.consent={granted:true,date:new Date().toISOString(),version:'1.1.2'};save();render()}
+ S.consent={granted:true,date:new Date().toISOString(),version:'1.1.3'};save();render()}
 function declineConsent(){$('consentStatus').textContent='You can look around. Entries you save will still be stored by this browser unless you delete them — use More → Export, backup & delete to remove them, or close without saving entries.';$('consentBanner').hidden=false}
 function quickStart(){closeOnboard();tab('home')}
 function setTextSize(v){S.settings.textSize=v;save();applySettings()}
 function toggleContrast(){S.settings.contrast=!S.settings.contrast;save();applySettings()}
 function applySettings(){document.body.classList.toggle('large',S.settings.textSize==='large');document.body.classList.toggle('xlarge',S.settings.textSize==='xlarge');document.body.classList.toggle('contrast',!!S.settings.contrast)}
-function sendFeedback(){let b=$('feedbackText').value.trim();location.href='mailto:nadir.md@gmail.com?subject='+encodeURIComponent('COPD Care Companion v1.1.2 feedback')+'&body='+encodeURIComponent(b+'\n\n(Please do not include personal health details.)')}
+function sendFeedback(){let b=$('feedbackText').value.trim();location.href='mailto:nadir.md@gmail.com?subject='+encodeURIComponent('COPD Care Companion v1.1.3 feedback')+'&body='+encodeURIComponent(b+'\n\n(Please do not include personal health details.)')}
 function icsDate(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}
 function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
-function makeICS(events){let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CRF//COPD Care Companion 1.1.2//EN'];
+function makeICS(events){let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CRF//COPD Care Companion 1.1.3//EN'];
  events.forEach((e,i)=>{lines.push('BEGIN:VEVENT','UID:copd-'+Date.now()+'-'+i+'@dirshco.github.io','DTSTAMP:'+icsDate(new Date())+'','DTSTART:'+icsDate(e.start),'SUMMARY:'+icsEscape(e.title),'DESCRIPTION:'+icsEscape(e.desc||'Open COPD Care Companion. Educational only — follow your clinician plan.'));
  if(e.rrule)lines.push('RRULE:FREQ='+e.rrule);
  lines.push('BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(e.title),'END:VALARM','END:VEVENT')});
@@ -417,6 +437,66 @@ function renderExtras(week){
  if(document.activeElement!==$('quitReasons')){$('quitDate').value=S.quit.date||'';$('quitReasons').value=S.quit.reasons||'';$('quitTriggers').value=S.quit.triggers||'';$('quitSupport').value=S.quit.support||''}
  $('teachHistory').innerHTML=S.teachback.slice().reverse().slice(0,4).map(t=>`<p><b>${esc(t.date)}</b> ${esc(t.device)} — ${t.steps}/${t.total} steps · ${esc(t.confidence)}${t.with?' · with '+esc(t.with):''}</p>`).join('')||'<p class="muted">No teach-back check saved yet.</p>';
 }
+
+
+/* ===== v1.1.3 Bottom sheets + quiz-style wellbeing check-in ===== */
+function openSheet(label,html,actionsHtml){$('bsSheet').setAttribute('aria-label',label);$('bsContent').innerHTML=html;$('bsActions').innerHTML=actionsHtml||'';$('bsActions').style.display=actionsHtml?'flex':'none';$('sheetWrap').hidden=false;let c=document.querySelector('.bs-close');if(c)c.focus()}
+function closeSheet(){$('sheetWrap').hidden=true}
+const CHECKIN_Q=[
+ {key:'cough',label:'Cough',q:'How much have you coughed today?',opts:['No cough at all','A little cough, now and then','Coughing several times a day','Coughing often through the day','Coughing most of the time','Coughing almost all the time']},
+ {key:'phlegm',label:'Phlegm / mucus',q:'How much phlegm (mucus) is in your chest today?',opts:['No phlegm at all','A tiny amount','A little phlegm','A moderate amount','Quite a lot of phlegm','My chest feels full of phlegm']},
+ {key:'tight',label:'Chest tightness',q:'How tight does your chest feel today?',opts:['Not tight at all','A little tight now and then','Somewhat tight','Tight much of the day','Very tight','As tight as it gets']},
+ {key:'breath',label:'Breathlessness on a hill / stairs',q:'How breathless do you get walking up a hill or one flight of stairs?',opts:['Not breathless','A little breathless','Somewhat breathless','Quite breathless — I slow down','Very breathless — I have to stop','Too breathless to try']},
+ {key:'activity',label:'Activity at home',q:'How much do your breathing problems limit what you can do at home?',opts:['Not limited at all','A little limited','Somewhat limited','Limited in many things','Limited in most things','I can hardly do anything at home']},
+ {key:'sleep',label:'Sleep',q:'How did you sleep last night?',opts:['Slept very well','Slept well','Slept fairly well','Slept poorly at times','Slept badly','Barely slept because of my chest']},
+ {key:'energy',label:'Energy',q:'How is your energy today?',opts:['Full of energy','Good energy','Fair energy','Low energy','Very low energy','No energy at all']}
+];
+let ciStep=0,ciAns=[];
+function checkinBand(t){return t<=10?'lower symptom burden today':t<=20?'moderate symptom burden today':'higher symptom burden today'}
+function startCheckin(){ciStep=0;ciAns=[];showCheckinQ()}
+function showCheckinQ(){let q=CHECKIN_Q[ciStep];
+ let html='<p class="muted">Wellbeing check-in · '+(ciStep+1)+' / '+CHECKIN_Q.length+'</p>'
+ +'<div class="qbar" role="progressbar" aria-valuenow="'+(ciStep+1)+'" aria-valuemin="1" aria-valuemax="'+CHECKIN_Q.length+'" aria-label="Check-in progress"><i style="width:'+(ciStep/CHECKIN_Q.length*100)+'%"></i></div>'
+ +'<h2>'+esc(q.q)+'</h2><p class="small muted">Educational wellbeing check-in inspired by the CAT domains — not the validated COPD Assessment Test and not a medical score.</p>'
+ +q.opts.map((o,v)=>'<button type="button" class="qopt" onclick="answerCheckin('+v+')">'+v+' — '+esc(o)+'</button>').join('');
+ openSheet('Wellbeing check-in, question '+(ciStep+1)+' of '+CHECKIN_Q.length,html,'')}
+function answerCheckin(v){ciAns[ciStep]=v;ciStep++;if(ciStep<CHECKIN_Q.length)showCheckinQ();else finishCheckin()}
+function finishCheckin(){let total=ciAns.reduce((a,b)=>a+b,0);S.checkins.push({date:today(),ts:Date.now(),items:ciAns.slice(),total});save();
+ let red=ciAns[3]===5||ciAns[2]===5;
+ let chips=CHECKIN_Q.map((q,i)=>'<span class="chip">'+esc(q.label)+': '+ciAns[i]+'/5 — '+esc(q.opts[ciAns[i]])+'</span>').join('');
+ let html='<h2>Check-in complete</h2><div class="qresult"><p><b>Total: '+total+' / 35 — '+checkinBand(total)+'.</b></p>'
+ +'<p class="small">Educational wellbeing check-in inspired by the CAT domains — not the validated COPD Assessment Test and not a medical score. Discuss changes with your clinician.</p><p>'+chips+'</p></div>';
+ if(red){html+='<div class="redflags" role="alert"><h2>🚨 Red zone — get urgent help now</h2>'
+  +'<p>You chose the most severe answer for breathlessness or chest tightness. Follow your red-zone action plan and seek urgent care now — call <b>911</b> for severe symptoms.</p>'
+  +'<div>'+$('emerg').innerHTML+'</div>'
+  +'<p><b>Your red-zone plan:</b> '+esc(S.profile.red||'Seek urgent care / call 911 for severe breathlessness, chest pain, blue lips, or confusion.')+'</p>'
+  +'<p><a class="btn danger" href="tel:911">Call 911</a></p></div>'}
+ html+='<h3>Next steps</h3>'
+ +'<p><button type="button" onclick="closeSheet();tab(\'breathe\')">🧘 Try a breathing exercise</button></p>'
+ +'<p><button type="button" class="secondary" onclick="closeSheet();tab(\'home\')">📋 Review my action plan</button></p>'
+ +'<p><button type="button" class="secondary" onclick="closeSheet();tab(\'home\')">✍️ Log today\u2019s symptoms (Daily assessment, Home)</button></p>';
+ openSheet('Wellbeing check-in result',html,'<button type="button" onclick="closeSheet()">Done</button><button type="button" class="secondary" onclick="startCheckin()">Retake check-in</button>');
+ render()}
+function renderCheckinLast(){let el=$('checkinLast');if(!el)return;let last=S.checkins[S.checkins.length-1];
+ el.innerHTML=last?'<p>Last check-in: <b>'+esc(last.date)+'</b> · total <b>'+last.total+'/35</b> ('+checkinBand(last.total)+')</p>':'<p class="muted">No check-in yet.</p>'}
+function openMedSheet(i){let m=S.meds[i];if(!m)return;let taken=!!(m.taken&&m.taken[today()]);
+ let html='<h2>💊 '+esc(m.name)+'</h2>'
+ +'<p><b>Dose / directions:</b> '+esc(m.dose||'—')+'</p>'
+ +'<p><b>When:</b> '+esc(m.time||'—')+'</p>'
+ +'<p><b>Refill:</b> '+(m.refill?('~'+m.refill+' days'):'not recorded')+'</p>'
+ +'<p><b>Today:</b> '+(taken?'✅ Marked taken':'Not marked taken yet')+'</p>'
+ +'<p class="muted small">Always follow the exact dose and directions on your own prescription label.</p>';
+ openSheet('Medication details: '+m.name,html,'<button type="button" onclick="toggleTaken('+i+');openMedSheet('+i+')">'+(taken?'Mark not taken':'Mark taken')+'</button><button type="button" class="secondary" onclick="closeSheet()">Close</button>')}
+const EXERCISES={
+ pursed:{name:'Pursed-lip breathing',pattern:'pursed',desc:'Slows your breathing down and helps air move out of your lungs gently. A go-to technique when you feel short of breath.',steps:['Sit comfortably and relax your shoulders.','Breathe in through your nose for 4 counts.','Purse your lips, like you are gently blowing out a candle.','Breathe out slowly through your pursed lips for 6 counts.','Repeat gently — never force the breath out. Stop if dizzy.']},
+ box:{name:'Box breathing 4-4-4-4',pattern:'box',desc:'A steady, calming rhythm: in, hold, out, hold — each for 4 counts. Helpful for settling breathing and easing anxiety.',steps:['Breathe in for 4 counts.','Hold for 4 counts.','Breathe out for 4 counts.','Hold for 4 counts.','Repeat the box. Stop if dizzy and breathe normally.']},
+ '478':{name:'4-7-8 relaxation breathing',pattern:'478',desc:'A relaxation pattern with a long, slow breath out. Often used to unwind and settle before rest.',steps:['Breathe in quietly for 4 counts.','Hold for 7 counts.','Breathe out slowly for 8 counts.','Repeat gently. Stop if dizzy — this pattern is not for forcing.']},
+ diaph:{name:'Diaphragmatic (belly) breathing',pattern:'diaph',desc:'Breathing with your diaphragm (belly) instead of your chest can make each breath more efficient and less tiring.',steps:['Sit or lie comfortably; rest one hand on your belly.','Breathe in for 4 counts — feel your belly rise under your hand.','Breathe out slowly for 6 counts — feel your belly fall.','Keep your chest and shoulders as still as you can. Stop if dizzy.']}
+};
+function openExSheet(k){let e=EXERCISES[k];if(!e)return;
+ let html='<h2>🧘 '+esc(e.name)+'</h2><p>'+esc(e.desc)+'</p><ol>'+e.steps.map(st=>'<li>'+esc(st)+'</li>').join('')+'</ol><p class="muted">Stop if dizzy. Breathe gently — never force.</p>';
+ openSheet('Breathing exercise: '+e.name,html,'<button type="button" onclick="startExSheet(\''+k+'\')">▶ Start this exercise</button><button type="button" class="secondary" onclick="closeSheet()">Close</button>')}
+function startExSheet(k){$('pattern').value=EXERCISES[k].pattern;closeSheet();tab('breathe');startBreath()}
 
 buildExtras();applySettings();render();if(!S.profile.name&&!(S.consent&&S.consent.granted))setTimeout(openOnboard,600);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
